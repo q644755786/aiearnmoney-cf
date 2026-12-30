@@ -1,0 +1,7 @@
+node_modules/
+.wrangler/
+.dev.vars
+.local-db.sqlite*
+import_courses.sql
+*.log
+.DS_Store

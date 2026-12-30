@@ -1,0 +1,12 @@
+{
+  "name": "aiearnmoney-cf",
+  "private": true,
+  "version": "1.0.0",
+  "description": "AiEarnMoney (aiearnmoney.vip) — Cloudflare Pages + Functions + D1 membership & netdisk tutorial site",
+  "scripts": {
+    "dev": "npx wrangler pages dev public",
+    "deploy": "npx wrangler pages deploy public",
+    "db:init:local": "npx wrangler d1 execute aiearnmoney-db --local --file=./schema.sql && npx wrangler d1 execute aiearnmoney-db --local --file=./schema_seed.sql",
+    "db:init:remote": "npx wrangler d1 execute aiearnmoney-db --remote --file=./schema.sql && npx wrangler d1 execute aiearnmoney-db --remote --file=./schema_seed.sql"
+  }
+}

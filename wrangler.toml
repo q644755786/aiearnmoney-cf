@@ -1,0 +1,10 @@
+name = "aiearnmoney-tutorials"
+compatibility_date = "2026-01-01"
+pages_build_output_dir = "public"
+
+# 创建 D1 数据库后，把 database_id 替换成真实 ID：
+# npx wrangler d1 create aiearnmoney-db
+[[d1_databases]]
+binding = "DB"
+database_name = "aiearnmoney-db"
+database_id = "7663ebf2-493f-4b20-97ae-62f61b1f41d0"

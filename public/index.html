@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AiEarnMoney - AI 实战教程与会员资料站</title>
+<style>
+:root{
+  --blue:#3b9eff;--blue-dark:#1f8cf0;--blue-soft:#eaf4ff;
+  --bg:#f4f8fc;--card:#fff;--text:#1c1c1e;--gray:#8e8e93;--line:#eef1f5;
+  --radius:14px;--shadow:0 4px 20px rgba(60,120,200,.08);--shadow-h:0 10px 30px rgba(60,120,200,.16);
+  --max:1200px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei","Helvetica Neue",sans-serif;background:var(--bg);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+.container{max-width:var(--max);margin:0 auto;padding:0 20px}
+
+.header{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.85);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;height:64px;gap:24px}
+.logo{font-size:21px;font-weight:700;color:var(--blue);letter-spacing:.5px;flex-shrink:0}
+
+.search-bar{background:#fff;border-bottom:1px solid var(--line);max-height:0;overflow:hidden;transition:max-height .3s ease,padding .3s ease;padding:0}
+.search-bar.show{max-height:120px;padding:16px 0}
+.search-bar .container{display:flex;justify-content:center}
+.search-form{display:flex;align-items:center;width:100%;max-width:640px;height:48px;background:#fff;border:1px solid var(--line);border-radius:26px;overflow:hidden;transition:.2s;box-shadow:0 2px 10px rgba(60,120,200,.06)}
+.search-form:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+.search-cat{border:none;outline:none;padding:0 14px;font-size:13px;color:#555;background:transparent;border-right:1px solid var(--line);height:60%;cursor:pointer}
+.search-input{flex:1;border:none;outline:none;padding:0 16px;font-size:14px;background:transparent}
+.search-btn{background:var(--blue);color:#fff;height:100%;padding:0 24px;font-size:14px;font-weight:600;transition:.2s}
+.search-btn:hover{background:var(--blue-dark)}
+
+.nav-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.icon-btn,.user-btn{display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;color:#555;transition:.2s}
+.icon-btn:hover,.user-btn:hover{background:var(--blue-soft);color:var(--blue)}
+.icon-btn.vip{width:auto;padding:0 12px;font-size:13px;font-weight:700;color:#b8860b;background:linear-gradient(135deg,#ffe9a8,#ffd06b);border-radius:18px}
+.icon-btn.vip:hover{filter:brightness(1.03)}
+.icon-btn.admin{width:auto;padding:0 11px;font-size:12px;font-weight:700;color:#6d28d9;background:#ede9fe;border-radius:18px}
+
+.nav-main{display:flex;gap:4px;flex:1;align-items:center;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none}
+.nav-main::-webkit-scrollbar{display:none}
+.nav-main a{padding:7px 14px;font-size:15px;color:#444;border-radius:10px;white-space:nowrap;transition:.2s}
+.nav-main a:hover{background:var(--blue-soft);color:var(--blue)}
+.nav-main a.active{color:var(--blue);font-weight:600}
+.nav-main a.nav-pay{color:#b45309;background:#fef3c7;font-weight:600}
+.nav-main a.nav-pay:hover{background:#fde68a;color:#92400e}
+
+.content{max-width:1380px;margin:0 auto;display:grid;grid-template-columns:110px minmax(0,1fr) 110px;gap:18px;padding:24px 20px 40px;align-items:start}
+.center{min-width:0}
+.ad-rail{position:sticky;top:84px;min-height:420px;display:flex;align-items:center;justify-content:center;color:#b7c6d6;font-size:13px;letter-spacing:2px;background:#fbfdff;border:1px dashed #dbe6f2;border-radius:12px}
+
+.featured{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:36px}
+.featured-mini{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.fcard{position:relative;background:var(--card);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);transition:.25s;display:flex;flex-direction:column;cursor:pointer}
+.fcard:hover{transform:translateY(-4px);box-shadow:var(--shadow-h)}
+.fcard .thumb{position:relative;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;text-align:center;padding:10px}
+.fcard--big .thumb{height:298px;font-size:22px}
+.fcard--mini .thumb{height:104px;font-size:13px}
+.fcard .vip{position:absolute;top:10px;left:10px;background:linear-gradient(135deg,#ffd06b,#f7b733);color:#7a4b00;font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px}
+.fcard .vip.free{background:linear-gradient(135deg,#34d399,#059669);color:#fff}
+.fcard .body{padding:12px 14px;flex:1;display:flex;flex-direction:column}
+.fcard--mini .body{padding:10px 12px}
+.flabel{font-size:12px;color:var(--blue);margin-bottom:6px}
+.ftitle{font-weight:600;line-height:1.4;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
+.fcard--big .ftitle{font-size:18px;-webkit-line-clamp:2}
+.fcard--mini .ftitle{font-size:14px;-webkit-line-clamp:2;min-height:40px}
+.fmeta{display:flex;align-items:center;gap:9px;margin-top:auto;padding-top:12px;font-size:12px;color:var(--gray)}
+.fcard--mini .fmeta{gap:6px;font-size:11px}
+.fmeta .mi{display:flex;align-items:center;gap:3px}
+.fmeta svg{width:13px;height:13px;opacity:.7;flex-shrink:0}
+.fmeta .fprice{margin-left:auto;color:#ff7a3d;font-weight:700;font-size:14px}
+.module{margin-bottom:36px}
+.module-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.module-head h2{font-size:20px;font-weight:700;position:relative;padding-left:14px}
+.module-head h2::before{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);width:4px;height:18px;background:var(--blue);border-radius:2px}
+.module-more{font-size:13px;color:var(--gray);transition:.2s}
+.module-more:hover{color:var(--blue)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+
+.card{position:relative;background:var(--card);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);transition:.25s;cursor:pointer}
+.card:hover{transform:translateY(-6px);box-shadow:var(--shadow-h)}
+.card-thumb{height:130px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:600;text-align:center;padding:12px}
+.card-vip{position:absolute;top:10px;right:10px;background:linear-gradient(135deg,#ffd06b,#f7b733);color:#7a4b00;font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px}
+.card-vip.free{background:linear-gradient(135deg,#34d399,#059669);color:#fff}
+.card-body{padding:12px 14px 14px}
+.card-cat{font-size:12px;color:var(--blue);background:var(--blue-soft);display:inline-block;padding:2px 8px;border-radius:6px;margin-bottom:8px}
+.card-title{font-size:15px;font-weight:600;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:42px}
+.card-desc{font-size:13px;color:var(--gray);margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card-meta{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.card-author{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--gray)}
+.card-avatar{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#5ac8fa,#3b9eff)}
+.card-price{font-size:15px;font-weight:700;color:#ff7a3d}
+.card-price small{font-size:12px;font-weight:500}
+
+.footer{background:#fff;border-top:1px solid var(--line);padding:28px 0;text-align:center}
+.footer p{font-size:13px;color:var(--gray)}
+.modal{position:fixed;inset:0;background:rgba(20,30,50,.45);display:none;align-items:center;justify-content:center;z-index:300;padding:20px}
+.modal.show{display:flex}
+.modal-box{background:#fff;width:100%;max-width:400px;max-height:90vh;overflow-y:auto;border-radius:18px;padding:28px 26px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.25);animation:pop .25s ease}
+.modal-box.wide{max-width:820px}
+@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-close{position:absolute;top:14px;right:18px;font-size:24px;color:var(--gray);z-index:2;background:transparent}
+.modal-tabs{display:flex;gap:8px;margin-bottom:20px}
+.modal-tabs .tab{flex:1;padding:10px;font-size:15px;font-weight:600;color:var(--gray);border-radius:10px;transition:.2s}
+.modal-tabs .tab.active{color:var(--blue);background:var(--blue-soft)}
+.modal-form{display:flex;flex-direction:column;gap:12px}
+.modal-form.hide{display:none}
+.modal-form input,.modal-form select,.modal-form textarea{width:100%;padding:10px 14px;border:1px solid var(--line);border-radius:12px;font-size:14px;outline:none;transition:.2s;font-family:inherit;background:#fff}
+.modal-form input:focus,.modal-form select:focus,.modal-form textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+.modal-form .submit{height:46px;background:var(--blue);color:#fff;font-size:15px;font-weight:600;border-radius:12px;margin-top:4px;transition:.2s}
+.modal-form .submit:hover{background:var(--blue-dark)}
+
+/* 网盘提取框 */
+.res-box{background:#e8f8f0;border:1px solid #b7e6cf;border-radius:12px;padding:14px;margin-top:14px}
+.res-box.locked{background:#fffbeb;border-color:#fde68a}
+.res-row{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border-radius:8px;padding:8px 10px;margin-top:8px;font-size:13px;word-break:break-all}
+.btn-sm{padding:5px 10px;font-size:12px;font-weight:600;border-radius:7px;white-space:nowrap}
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.admin-table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:14px}
+.admin-table th,.admin-table td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+.admin-table th{color:var(--gray);font-weight:600;white-space:nowrap}
+
+/* VIP 页面（原样保留） */
+.vip-page{display:none;padding:60px 20px 80px;background:linear-gradient(180deg,#f3eedb 0%,#faf6e7 40%,#f7f1de 100%);position:relative;overflow:hidden;min-height:calc(100vh - 64px)}
+.vip-page.show{display:block}
+.vip-page::before,.vip-page::after{content:"";position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.7) 0%,rgba(255,255,255,0) 70%);pointer-events:none}
+.vip-page::before{width:520px;height:520px;top:-180px;left:-160px}
+.vip-page::after{width:620px;height:620px;bottom:-260px;right:-180px}
+.vip-page .vip-badge{position:absolute;top:24px;right:32px;background:linear-gradient(135deg,#ffd06b,#f7b733);color:#7a4b00;font-size:13px;font-weight:800;padding:5px 14px;border-radius:14px;letter-spacing:1px;box-shadow:0 4px 10px rgba(247,183,51,.35)}
+.vip-page .vip-inner{position:relative;max-width:760px;margin:0 auto;text-align:center}
+.vip-page h1{font-size:34px;font-weight:600;color:#3a3328;letter-spacing:6px;margin-bottom:10px}
+.vip-page .vip-sub{font-size:14px;color:#a89a78;margin-bottom:44px;letter-spacing:1px}
+.vip-card{display:inline-block;width:340px;max-width:100%;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 12px 36px rgba(160,130,60,.2);text-align:center}
+.vip-card .top{background:linear-gradient(180deg,#d6c178,#c9b36a);color:#3a3015;padding:22px 0;font-size:20px;font-weight:600;letter-spacing:3px}
+.vip-card .body{padding:32px 24px 28px}
+.vip-card .price{font-size:38px;font-weight:800;color:#1c1c1e;line-height:1}
+.vip-card .price small{font-size:14px;font-weight:500;color:#666;margin-left:4px;letter-spacing:1px}
+.vip-card .term{display:inline-block;margin:14px 0 22px;padding:5px 22px;background:#f3eedb;border-radius:14px;font-size:13px;color:#7a6a3a}
+.vip-card .feat{font-size:14px;color:#3a3328;padding:12px 0;border-top:1px dashed #e8dfc2}
+.vip-card .feat:first-of-type{border-top:none}
+.vip-redeem-input{width:100%;height:42px;margin-top:16px;padding:0 14px;border:1px solid #e2d8b8;border-radius:22px;font-size:13.5px;text-align:center;outline:none}
+.vip-redeem-input:focus{border-color:#c9b36a;box-shadow:0 0 0 3px rgba(201,179,106,.2)}
+.vip-card .buy{display:inline-block;width:100%;margin:14px 0 6px;padding:12px 0;background:linear-gradient(180deg,#d6c178,#b59c52);color:#fff;font-size:15px;font-weight:600;border-radius:30px;letter-spacing:2px;box-shadow:0 6px 18px rgba(181,156,82,.4);transition:.2s}
+.vip-card .buy:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(181,156,82,.5)}
+.vip-pick{margin-top:26px;font-size:13px;color:#9b87b8;font-style:italic;letter-spacing:1px;position:relative;display:inline-block;padding-left:36px}
+.vip-pick::before{content:"";position:absolute;left:-4px;top:-32px;width:32px;height:38px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 40' fill='none' stroke='%239b87b8' stroke-width='1.2'><path d='M2 4 Q 14 8, 18 22 Q 20 30, 14 36' stroke-dasharray='2 3'/><path d='M11 32 L14 36 L18 33'/></svg>") center/contain no-repeat}
+.vip-marquee{margin:46px auto 0;max-width:560px;height:46px;background:#fff;border-radius:24px;box-shadow:0 4px 14px rgba(160,130,60,.12);overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center}
+.vip-marquee .track{display:flex;gap:60px;font-size:13px;color:#5a4a2a;animation:vipscroll 30s linear infinite;white-space:nowrap;padding-left:100%}
+.vip-marquee:hover .track{animation-play-state:paused}
+@keyframes vipscroll{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+
+@media(max-width:1180px){
+  .content{grid-template-columns:1fr;max-width:1200px}
+  .ad-rail{display:none}
+}
+@media(max-width:760px){
+  .nav{flex-wrap:wrap;height:auto;padding-top:10px;padding-bottom:10px;gap:12px}
+  .search-form{order:3;flex-basis:100%;max-width:none}
+  .featured{grid-template-columns:1fr}
+  .grid{grid-template-columns:repeat(2,1fr);gap:12px}
+  .row-2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="container nav">
+    <a href="#" class="logo">AiEarnMoney</a>
+    <nav class="nav-main">
+      <a href="#" class="active">首页</a>
+    </nav>
+    <div class="nav-right">
+      <button class="icon-btn vip" id="vipToggle" title="VIP">VIP</button>
+      <button class="icon-btn admin" id="adminToggle" title="管理后台" style="display:none">管理</button>
+      <button class="icon-btn" id="searchToggle" title="搜索" aria-label="搜索">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 5 1.49-1.5-5-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg>
+      </button>
+      <button class="user-btn" id="loginToggle" title="登录/注册" aria-label="登录注册">
+        <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<section class="search-bar">
+  <div class="container">
+    <form class="search-form" onsubmit="return false">
+      <select class="search-cat" aria-label="分类">
+        <option value="">所有分类</option>
+      </select>
+      <input type="text" class="search-input" id="searchInput" placeholder="搜索教程 / 提示词 / 网盘资料">
+      <button class="search-btn" type="submit">搜索</button>
+    </form>
+  </div>
+</section>
+
+<div class="content" id="homeView">
+  <aside class="ad-rail">广告位</aside>
+  <div class="center">
+    <section class="featured" id="featured"></section>
+    <main class="main" id="courseList"></main>
+  </div>
+  <aside class="ad-rail">广告位</aside>
+</div>
+
+<section class="vip-page" id="vipView">
+  <span class="vip-badge">VIP</span>
+  <div class="vip-inner">
+    <h1>VIP 贵宾</h1>
+    <p class="vip-sub">升级VIP，解锁全部教程网盘链接与持续更新资源！</p>
+    <div class="vip-card">
+      <div class="top">终身VIP</div>
+      <div class="body">
+        <div class="price">卡密<small>兑换开通</small></div>
+        <span class="term">永久有效 / 按卡密时长</span>
+        <div class="feat">全部 AI 实战教程免费</div>
+        <div class="feat">全部夸克 / 百度 / 阿里云盘链接解锁</div>
+        <div class="feat">持续更新提示词与自动化工作流</div>
+        <input type="text" class="vip-redeem-input" id="vipCodeInput" placeholder="输入卡密 / 兑换码，如 AIEM-VIP-XXXX">
+        <a href="#" class="buy" id="vipRedeemBtn">立即兑换升级</a>
+        <p id="vipContactHint" style="font-size:12px;color:#8e8e93;margin-top:8px"></p>
+        <div style="margin-top:12px;display:flex;flex-direction:column;align-items:center;gap:6px">
+          <img src="./wechat-qr.jpg" alt="微信扫码联系站长" style="width:128px;height:128px;border-radius:10px;border:1px solid #ece6cf;padding:4px;background:#fff">
+          <span style="font-size:11.5px;color:#9a8b68">微信扫码购买卡密 / 咨询</span>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:18px"><span class="vip-pick">输入卡密即时生效</span></div>
+    <div class="vip-marquee" aria-label="升级动态">
+      <div class="track" id="vipTrack"></div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <p>Copyright © 2026 AiEarnMoney (aiearnmoney.vip) - All rights reserved</p>
+  </div>
+</footer>
+
+<!-- 登录/注册弹窗 -->
+<div class="modal" id="loginModal">
+  <div class="modal-box">
+    <button class="modal-close" data-close="loginModal">&times;</button>
+    <div class="modal-tabs" id="authTabs">
+      <button class="tab active" data-tab="login">登录</button>
+      <button class="tab" data-tab="register">注册</button>
+    </div>
+    <form class="modal-form" data-panel="login">
+      <input type="text" placeholder="用户名 / 邮箱" required>
+      <input type="password" placeholder="密码" required>
+      <button type="submit" class="submit">登录</button>
+    </form>
+    <form class="modal-form hide" data-panel="register">
+      <input type="text" placeholder="用户名（2-32 位）" required>
+      <input type="email" placeholder="邮箱" required>
+      <input type="password" placeholder="密码（6-64 位）" minlength="6" required>
+      <button type="submit" class="submit">注册</button>
+    </form>
+  </div>
+</div>
+
+<!-- 课程详情 & 网盘资料提取弹窗 -->
+<div class="modal" id="courseModal">
+  <div class="modal-box">
+    <button class="modal-close" data-close="courseModal">&times;</button>
+    <div id="courseModalBody"></div>
+  </div>
+</div>
+
+<!-- 管理员后台弹窗 -->
+<div class="modal" id="adminModal">
+  <div class="modal-box wide">
+    <button class="modal-close" data-close="adminModal">&times;</button>
+    <h3 style="margin-bottom:14px">管理后台</h3>
+    <div class="modal-tabs" id="adminTabs">
+      <button class="tab active" data-admin-tab="courses">教程与网盘管理</button>
+      <button class="tab" data-admin-tab="codes">VIP 卡密生成</button>
+    </div>
+    <div id="adminCoursesPane">
+      <form class="modal-form" id="adminCourseForm">
+        <input type="hidden" name="id">
+        <div class="row-2">
+          <input name="title" placeholder="教程标题 *" required>
+          <select name="category_id" id="adminCatSelect" required></select>
+        </div>
+        <textarea name="description" rows="2" placeholder="教程简介"></textarea>
+        <div class="row-2">
+          <select name="pan_type">
+            <option value="夸克网盘">夸克网盘</option>
+            <option value="百度网盘">百度网盘</option>
+            <option value="阿里云盘">阿里云盘</option>
+            <option value="123云盘">123云盘</option>
+            <option value="其他">其他</option>
+          </select>
+          <input name="pan_code" placeholder="提取码（可空）">
+        </div>
+        <input name="pan_url" placeholder="网盘链接（仅 VIP 登录后可见）">
+        <div class="row-2">
+          <input name="price" type="number" step="0.1" value="19.9" placeholder="标价">
+          <select name="is_vip_free">
+            <option value="1">VIP 专属下载</option>
+            <option value="0">公开免费下载</option>
+          </select>
+        </div>
+        <div class="row-2">
+          <select name="featured_type">
+            <option value="NONE">普通列表</option>
+            <option value="BIG">首页大图精选</option>
+            <option value="SMALL">首页小图精选</option>
+          </select>
+          <input name="cover_gradient_idx" type="number" min="0" max="7" value="0" placeholder="配色 0-7">
+        </div>
+        <div style="display:flex;gap:8px">
+          <button type="submit" class="submit" style="flex:1;margin:0" id="adminCourseSubmit">新增教程</button>
+          <button type="button" onclick="resetCourseForm()" style="padding:0 18px;border-radius:12px;background:#f1f5f9">重置</button>
+        </div>
+      </form>
+      <div style="overflow-x:auto">
+        <table class="admin-table">
+          <thead><tr><th>ID</th><th>标题</th><th>分类</th><th>权限</th><th>网盘</th><th>操作</th></tr></thead>
+          <tbody id="adminCoursesBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div id="adminCodesPane" style="display:none">
+      <form class="modal-form" id="adminCodeForm" style="flex-direction:row;flex-wrap:wrap">
+        <select name="duration_days" style="flex:1;min-width:140px">
+          <option value="30">月度VIP (30天)</option>
+          <option value="90">季度VIP (90天)</option>
+          <option value="365">年度VIP (365天)</option>
+          <option value="0">永久VIP</option>
+        </select>
+        <input name="count" type="number" min="1" max="50" value="5" style="width:90px">
+        <button type="submit" class="submit" style="padding:0 18px;margin:0">批量生成</button>
+        <button type="button" onclick="copyUnusedCodes()" style="padding:0 14px;border-radius:12px;background:#f1f5f9;font-size:13px">复制可用</button>
+      </form>
+      <div style="overflow-x:auto">
+        <table class="admin-table">
+          <thead><tr><th>卡密</th><th>套餐</th><th>状态</th><th>使用者</th><th>操作</th></tr></thead>
+          <tbody id="adminCodesBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" style="position:fixed;left:50%;top:24px;transform:translateX(-50%);padding:10px 20px;background:rgba(20,30,50,.88);color:#fff;border-radius:10px;font-size:14px;z-index:1000;display:none;max-width:85vw;text-align:center"></div>
+
+<script>
+/* ========= 站点配置（只需改这里） ========= */
+const SITE_CONFIG = {
+  payUrl: "https://pay.aiearnmoney.vip",
+  wechat: "",
+  qq: "1789185227"
+};
+
+/* ========= API 客户端（同域 Cloudflare Pages Functions） ========= */
+const API_BASE = '';
+const TOKEN_KEY = 'aiem_token';
+const USER_KEY = 'aiem_user';
+function getToken(){ return localStorage.getItem(TOKEN_KEY) || ''; }
+function setAuth(token, user){
+  if(token){ localStorage.setItem(TOKEN_KEY, token); }
+  if(user){ localStorage.setItem(USER_KEY, JSON.stringify(user)); }
+  renderLoginButton();
+}
+function clearAuth(){ localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(USER_KEY); renderLoginButton(); }
+function getUser(){ try{ return JSON.parse(localStorage.getItem(USER_KEY)||'null'); }catch(e){ return null; } }
+function esc(s){ return String(s??'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+async function api(path, options){
+  options = options || {};
+  const headers = Object.assign({'Content-Type':'application/json'}, options.headers||{});
+  const t = getToken();
+  if(t) headers['Authorization'] = 'Bearer ' + t;
+  const resp = await fetch(API_BASE + path, {
+    method: options.method || 'GET',
+    headers,
+    body: options.body ? JSON.stringify(options.body) : undefined
+  });
+  let data; try{ data = await resp.json(); }catch(e){ throw new Error('网络错误'); }
+  if(resp.status === 401 && path === '/api/auth/me'){ clearAuth(); }
+  if(!resp.ok || data.code !== 0){
+    const err = new Error(data.message || '请求失败');
+    err.status = resp.status;
+    throw err;
+  }
+  return data.data;
+}
+function toast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.style.display='block';
+  clearTimeout(el._t); el._t = setTimeout(()=> el.style.display='none', 2400);
+}
+function copyText(text, label){
+  navigator.clipboard.writeText(text).then(()=>toast(label||'已复制'), ()=>toast('请手动复制'));
+}
+
+/* ========= UI 常量 ========= */
+const GRADIENTS = [
+  'linear-gradient(135deg,#5ac8fa,#3b9eff)',
+  'linear-gradient(135deg,#a18cd1,#fbc2eb)',
+  'linear-gradient(135deg,#43e97b,#38f9d7)',
+  'linear-gradient(135deg,#fa709a,#fee140)',
+  'linear-gradient(135deg,#4facfe,#00f2fe)',
+  'linear-gradient(135deg,#667eea,#764ba2)',
+  'linear-gradient(135deg,#f093fb,#f5576c)',
+  'linear-gradient(135deg,#30cfd0,#330867)'
+];
+const IC = {
+  time:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  like:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.5-9.5-9A4.5 4.5 0 0112 6a4.5 4.5 0 019.5 6c-2.5 4.5-9.5 9-9.5 9z"/></svg>',
+  fav:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8 6.8 19l1-5.8L3.6 9.1l5.8-.8z"/></svg>',
+  view:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>'
+};
+
+let ADMIN_COURSES = [];
+let ADMIN_CODES = [];
+
+/* ========= 渲染：分类导航 ========= */
+async function loadCategories(){
+  try{
+    const cats = await api('/api/categories');
+    const navMain = document.querySelector('.nav-main');
+    navMain.innerHTML = '<a href="#" class="active" data-cat="all">首页</a>'
+      + cats.map(c => `<a href="#" data-cat="${c.id}">${esc(c.name)}</a>`).join('')
+      + `<a href="${esc(SITE_CONFIG.payUrl)}" target="_blank" rel="noopener" class="nav-pay">AI 代充</a>`;
+    const cat = document.querySelector('.search-cat');
+    cat.innerHTML = '<option value="">所有分类</option>' + cats.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+    const adminSel = document.getElementById('adminCatSelect');
+    if(adminSel) adminSel.innerHTML = cats.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+    document.querySelectorAll('.nav-main a[data-cat]').forEach(a => {
+      a.onclick = e => { e.preventDefault();
+        document.querySelectorAll('.nav-main a[data-cat]').forEach(x=>x.classList.remove('active'));
+        a.classList.add('active');
+        showHome();
+        loadCourses(a.dataset.cat === 'all' ? null : a.dataset.cat);
+      };
+    });
+  }catch(e){ console.warn('分类加载失败', e); }
+}
+
+/* ========= 渲染：精选 1+4 ========= */
+function fmeta(d){
+  return `<div class="fmeta">
+    <span class="mi">${IC.time}${esc(d.createdTimeText||'')}</span>
+    <span class="mi">${IC.view}${d.viewCount||0}</span>
+    <span class="fprice">${d.isVipFree===0 && Number(d.price)===0 ? '免费' : '¥'+d.price}</span>
+  </div>`;
+}
+function fcardEl(d, type){
+  const g = GRADIENTS[(d.coverGradientIdx||0) % GRADIENTS.length];
+  const badge = d.isVipFree===0 ? '<span class="vip free">免费</span>' : '<span class="vip">VIP</span>';
+  return `<div class="fcard fcard--${type}" data-id="${d.id}" onclick="openCourse(${d.id})">
+    <div class="thumb" style="background:${g}">${esc(type==='big'?d.title.slice(0,16):d.title.slice(0,10))}</div>
+    ${badge}
+    <div class="body">
+      <div class="flabel">${esc(d.categoryName||'实操项目')}</div>
+      <h3 class="ftitle">${esc(d.title)}</h3>
+      ${fmeta(d)}
+    </div>
+  </div>`;
+}
+async function loadFeatured(){
+  try{
+    const f = await api('/api/courses/featured');
+    if(!f || !f.big){ document.getElementById('featured').innerHTML=''; return; }
+    document.getElementById('featured').innerHTML =
+      fcardEl(f.big,'big') +
+      `<div class="featured-mini">${(f.small||[]).map(d => fcardEl(d,'mini')).join('')}</div>`;
+  }catch(e){ console.warn('精选加载失败', e); }
+}
+
+/* ========= 渲染：课程列表 ========= */
+function cardEl(d, i){
+  const g = GRADIENTS[(d.coverGradientIdx||i)%GRADIENTS.length];
+  const badge = d.isVipFree===0 ? '<span class="card-vip free">免费</span>' : '<span class="card-vip">VIP</span>';
+  return `<div class="card" data-id="${d.id}" onclick="openCourse(${d.id})">
+    <div class="card-thumb" style="background:${g}">${esc(d.title.slice(0,10))}</div>
+    ${badge}
+    <div class="card-body">
+      <span class="card-cat">${esc(d.categoryName||'')}</span>
+      <h3 class="card-title">${esc(d.title)}</h3>
+      <p class="card-desc">${esc(d.description||(d.title+' —— 完整版教程资料，持续更新，会员免费下载。'))}</p>
+      <div class="card-meta">
+        <span class="card-author"><span class="card-avatar"></span>${esc(d.author||'AiEarnMoney')}</span>
+        <span class="card-price">${d.isVipFree===0 && Number(d.price)===0 ? '免费' : '¥'+d.price+'<small>起</small>'}</span>
+      </div>
+    </div>
+  </div>`;
+}
+async function loadCourses(categoryId){
+  const list = document.getElementById('courseList');
+  list.innerHTML = '<p style="color:#999;padding:20px">加载中...</p>';
+  try{
+    if(categoryId){
+      const r = await api(`/api/courses?categoryId=${categoryId}&size=24`);
+      const items = r.list||[];
+      const cat = items.length ? items[0].categoryName : '';
+      list.innerHTML = `<section class="module">
+        <div class="module-head"><h2>${esc(cat)}</h2><a href="#" class="module-more">共 ${r.total} 个 ›</a></div>
+        <div class="grid">${items.map((d,i)=>cardEl(d,i)).join('')}</div>
+      </section>`;
+    }else{
+      const cats = await api('/api/categories');
+      const main = cats.slice(0,5);
+      const sections = await Promise.all(main.map(async c => {
+        const r = await api(`/api/courses?categoryId=${c.id}&size=8`);
+        return {cat: c, items: r.list||[], total: r.total||0};
+      }));
+      list.innerHTML = sections.filter(s=>s.items.length).map(s => `<section class="module">
+        <div class="module-head"><h2>${esc(s.cat.name)}</h2>
+          <a href="#" class="module-more" data-cat="${s.cat.id}">查看更多 ›</a></div>
+        <div class="grid">${s.items.map((d,i)=>cardEl(d,i)).join('')}</div>
+      </section>`).join('') || '<p style="color:#999;padding:20px">暂无教程资料</p>';
+      list.querySelectorAll('.module-more').forEach(a => {
+        a.onclick = e => { e.preventDefault();
+          document.querySelectorAll('.nav-main a[data-cat]').forEach(x=>x.classList.toggle('active', x.dataset.cat===a.dataset.cat));
+          loadCourses(a.dataset.cat);
+        };
+      });
+    }
+  }catch(e){
+    list.innerHTML = `<p style="color:#c33;padding:20px">课程加载失败：${esc(e.message)}<br>请确认已完成 Cloudflare D1 数据库绑定与初始化。</p>`;
+  }
+}
+
+/* ========= 课程详情 & 获取网盘资料 ========= */
+async function openCourse(id){
+  try{
+    const c = await api('/api/courses/' + id);
+    const u = getUser();
+    const canUnlock = c.isVipFree === 0 || (u && u.vipLevel === 'VIP');
+    const g = GRADIENTS[(c.coverGradientIdx||0) % GRADIENTS.length];
+    document.getElementById('courseModalBody').innerHTML = `
+      <div style="height:110px;border-radius:12px;background:${g};display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;padding:12px;text-align:center;margin-bottom:14px">${esc(c.title)}</div>
+      <span class="card-cat">${esc(c.categoryName||'教程')}</span>
+      <span style="font-size:12px;color:var(--gray);margin-left:8px">${esc(c.panType||'网盘')} · ${c.viewCount||0} 浏览</span>
+      <h3 style="margin:6px 0 8px;font-size:18px">${esc(c.title)}</h3>
+      <p style="font-size:13.5px;color:#555;line-height:1.6">${esc(c.description||'暂无详细介绍')}</p>
+      <div id="resArea" style="margin-top:14px">
+        ${!c.hasResource
+          ? '<div class="res-box locked">该内容暂无网盘附件，请直接查看说明或联系站长。</div>'
+          : `<button onclick="unlockResource(${c.id},${c.isVipFree})" style="width:100%;height:44px;border-radius:12px;font-size:14.5px;font-weight:700;color:${canUnlock?'#fff':'#7a4b00'};background:${canUnlock?'var(--blue)':'linear-gradient(135deg,#ffe9a8,#ffd06b)'}">${c.isVipFree===0?'获取免费网盘链接':canUnlock?'提取网盘链接与提取码':'VIP 专属 · 点击兑换卡密解锁'}</button>`
+        }
+      </div>
+    `;
+    openModal('courseModal');
+  }catch(e){ toast(e.message); }
+}
+
+async function unlockResource(id, isVipFree){
+  const u = getUser();
+  if(isVipFree === 1 && !u){ closeModal('courseModal'); openModal('loginModal'); return toast('请先登录'); }
+  if(isVipFree === 1 && u.vipLevel !== 'VIP'){ closeModal('courseModal'); showVip(); return toast('请输入卡密开通 VIP'); }
+  try{
+    const r = await api(`/api/courses/${id}/resource`);
+    document.getElementById('resArea').innerHTML = `
+      <div class="res-box">
+        <div style="font-weight:700;color:#0a8f5b;font-size:13.5px">已解锁 · ${esc(r.panType)}</div>
+        <div class="res-row">
+          <span>${esc(r.panUrl)}</span>
+          <button class="btn-sm" style="background:#0a8f5b;color:#fff" onclick='copyText(${JSON.stringify(r.panUrl)},"网盘链接已复制")'>复制</button>
+        </div>
+        ${r.panCode ? `<div class="res-row"><span>提取码：<strong>${esc(r.panCode)}</strong></span><button class="btn-sm" style="background:#1c1c1e;color:#fff" onclick='copyText(${JSON.stringify(r.panCode)},"提取码已复制")'>复制</button></div>` : ''}
+        <a href="${esc(r.panUrl)}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;height:40px;margin-top:10px;border-radius:10px;background:var(--blue);color:#fff;font-size:14px;font-weight:600">打开网盘下载</a>
+      </div>
+    `;
+  }catch(e){
+    toast(e.message);
+    if(e.status === 401){ closeModal('courseModal'); openModal('loginModal'); }
+    if(e.status === 403){ closeModal('courseModal'); showVip(); }
+  }
+}
+
+/* ========= 渲染：VIP 跑马灯 ========= */
+async function loadVipFeed(){
+  try{
+    const list = await api('/api/vip/feed?limit=20');
+    const track = document.getElementById('vipTrack');
+    const txt = (list||[]).map(f => `<span>${esc(f.text)}</span>`).join('');
+    track.innerHTML = txt + txt;
+  }catch(e){ console.warn('feed', e); }
+}
+
+/* ========= 登录按钮渲染 ========= */
+function renderLoginButton(){
+  const btn = document.getElementById('loginToggle');
+  const adminBtn = document.getElementById('adminToggle');
+  const u = getUser();
+  if(u){
+    const tag = u.role==='ADMIN' ? '管理员' : (u.vipLevel==='VIP' ? 'VIP' : '普通');
+    btn.title = u.username + ' (' + tag + ', 点击退出)';
+    btn.style.width = 'auto';
+    btn.style.padding = '0 8px';
+    btn.innerHTML = `<span style="font-size:12px;font-weight:600;color:var(--blue)">${esc(u.username.slice(0,6))}</span>`;
+    btn.onclick = () => { if(confirm(`账号：${u.username} (${tag})\n确定退出登录？`)){ clearAuth(); toast('已退出'); } };
+    adminBtn.style.display = u.role === 'ADMIN' ? 'flex' : 'none';
+  } else {
+    btn.title = '登录/注册';
+    btn.style.width = '38px';
+    btn.style.padding = '0';
+    btn.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z"/></svg>';
+    btn.onclick = () => openModal('loginModal');
+    adminBtn.style.display = 'none';
+  }
+}
+
+/* ========= 弹窗/标签页 ========= */
+function openModal(id){ document.getElementById(id).classList.add('show'); }
+function closeModal(id){ document.getElementById(id).classList.remove('show'); }
+document.querySelectorAll('.modal').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('show'); });
+});
+document.querySelectorAll('[data-close]').forEach(b => {
+  b.onclick = () => closeModal(b.dataset.close);
+});
+document.querySelectorAll('#authTabs .tab').forEach(tab => {
+  tab.onclick = () => {
+    document.querySelectorAll('#authTabs .tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    const target = tab.dataset.tab;
+    document.querySelectorAll('#loginModal .modal-form').forEach(f =>
+      f.classList.toggle('hide', f.dataset.panel !== target));
+  };
+});
+
+/* ========= 登录/注册表单 ========= */
+document.querySelector('.modal-form[data-panel="login"]').addEventListener('submit', async e => {
+  e.preventDefault();
+  const inputs = e.target.querySelectorAll('input');
+  try{
+    const r = await api('/api/auth/login', { method:'POST',
+      body:{ account: inputs[0].value.trim(), password: inputs[1].value }});
+    setAuth(r.token, r.user);
+    closeModal('loginModal');
+    toast('登录成功，欢迎回来 ' + r.user.username);
+  }catch(err){ toast(err.message); }
+});
+document.querySelector('.modal-form[data-panel="register"]').addEventListener('submit', async e => {
+  e.preventDefault();
+  const inputs = e.target.querySelectorAll('input');
+  try{
+    const r = await api('/api/auth/register', { method:'POST',
+      body:{ username: inputs[0].value.trim(), email: inputs[1].value.trim(), password: inputs[2].value }});
+    setAuth(r.token, r.user);
+    closeModal('loginModal');
+    toast('注册成功！');
+  }catch(err){ toast(err.message); }
+});
+
+/* ========= VIP 视图 + 卡密兑换 ========= */
+const homeView = document.getElementById('homeView');
+const vipView = document.getElementById('vipView');
+function showVip(){ homeView.style.display='none'; vipView.classList.add('show'); window.scrollTo({top:0,behavior:'instant'}); }
+function showHome(){ vipView.classList.remove('show'); homeView.style.display=''; }
+document.getElementById('vipToggle').onclick = showVip;
+document.querySelector('.logo').onclick = e => { e.preventDefault(); showHome();
+  document.querySelectorAll('.nav-main a[data-cat]').forEach((x,i)=>x.classList.toggle('active', i===0));
+  loadCourses(null);
+};
+document.getElementById('vipContactHint').textContent = SITE_CONFIG.wechat
+  ? `没有卡密？联系站长购买（微信：${SITE_CONFIG.wechat} / QQ：${SITE_CONFIG.qq}）`
+  : `没有卡密？联系站长购买（QQ：${SITE_CONFIG.qq}）`;
+document.getElementById('vipRedeemBtn').onclick = async e => {
+  e.preventDefault();
+  if(!getUser()){ openModal('loginModal'); return toast('请先登录'); }
+  const code = document.getElementById('vipCodeInput').value.trim();
+  if(!code) return toast('请输入卡密');
+  try{
+    const r = await api('/api/vip/redeem', { method:'POST', body:{ code } });
+    setAuth(null, r.user);
+    document.getElementById('vipCodeInput').value = '';
+    toast('🎉 兑换成功，已开通 ' + r.planName);
+    loadVipFeed();
+  }catch(err){ toast(err.message); }
+};
+
+/* ========= 管理员后台 ========= */
+document.getElementById('adminToggle').onclick = () => {
+  openModal('adminModal');
+  switchAdminTab('courses');
+};
+document.querySelectorAll('#adminTabs .tab').forEach(t => {
+  t.onclick = () => switchAdminTab(t.dataset.adminTab);
+});
+function switchAdminTab(tab){
+  document.querySelectorAll('#adminTabs .tab').forEach(t => t.classList.toggle('active', t.dataset.adminTab===tab));
+  document.getElementById('adminCoursesPane').style.display = tab==='courses' ? 'block' : 'none';
+  document.getElementById('adminCodesPane').style.display = tab==='codes' ? 'block' : 'none';
+  if(tab==='courses') loadAdminCourses(); else loadAdminCodes();
+}
+async function loadAdminCourses(){
+  ADMIN_COURSES = await api('/api/admin/courses');
+  document.getElementById('adminCoursesBody').innerHTML = ADMIN_COURSES.map(c => `
+    <tr>
+      <td>${c.id}</td><td>${esc(c.title)}</td><td>${esc(c.category_name||'')}</td>
+      <td>${c.is_vip_free===1?'VIP':'免费'}</td><td>${esc(c.pan_type||'')}${c.pan_url?'':'(空)'}</td>
+      <td style="white-space:nowrap">
+        <button class="btn-sm" style="background:var(--blue-soft);color:var(--blue)" onclick="editCourse(${c.id})">编辑</button>
+        <button class="btn-sm" style="background:#fce8e6;color:#d93025" onclick="deleteCourse(${c.id})">删除</button>
+      </td>
+    </tr>`).join('');
+}
+function editCourse(id){
+  const c = ADMIN_COURSES.find(x=>x.id===id); if(!c) return;
+  const f = document.getElementById('adminCourseForm');
+  f.id.value = c.id; f.title.value = c.title; f.category_id.value = c.category_id;
+  f.description.value = c.description||''; f.pan_type.value = c.pan_type||'夸克网盘';
+  f.pan_code.value = c.pan_code||''; f.pan_url.value = c.pan_url||'';
+  f.price.value = c.price??19.9; f.is_vip_free.value = String(c.is_vip_free??1);
+  f.featured_type.value = c.featured_type||'NONE'; f.cover_gradient_idx.value = c.cover_gradient_idx??0;
+  document.getElementById('adminCourseSubmit').textContent = '保存修改';
+}
+function resetCourseForm(){
+  const f = document.getElementById('adminCourseForm'); f.reset(); f.id.value='';
+  document.getElementById('adminCourseSubmit').textContent = '新增教程';
+}
+async function deleteCourse(id){
+  if(!confirm('确认删除？')) return;
+  await api('/api/admin/courses/' + id, { method:'DELETE' });
+  toast('已删除'); loadAdminCourses(); loadCourses(null); loadFeatured();
+}
+document.getElementById('adminCourseForm').onsubmit = async e => {
+  e.preventDefault();
+  try{
+    const fd = new FormData(e.target);
+    const id = fd.get('id');
+    const featured_type = fd.get('featured_type');
+    const body = {
+      title: fd.get('title'), category_id: Number(fd.get('category_id')),
+      description: fd.get('description'), pan_type: fd.get('pan_type'),
+      pan_code: fd.get('pan_code'), pan_url: fd.get('pan_url'),
+      price: Number(fd.get('price')||0), is_vip_free: Number(fd.get('is_vip_free')),
+      featured_type, is_featured: featured_type !== 'NONE',
+      cover_gradient_idx: Number(fd.get('cover_gradient_idx')||0)
+    };
+    if(id) await api('/api/admin/courses/' + id, { method:'PUT', body });
+    else await api('/api/admin/courses', { method:'POST', body });
+    toast(id ? '已保存' : '已新增'); resetCourseForm(); loadAdminCourses(); loadCourses(null); loadFeatured();
+  }catch(err){ toast(err.message); }
+};
+async function loadAdminCodes(){
+  ADMIN_CODES = await api('/api/admin/codes');
+  document.getElementById('adminCodesBody').innerHTML = ADMIN_CODES.map(r => `
+    <tr>
+      <td style="font-family:monospace">${esc(r.code)}</td><td>${esc(r.plan_name)}</td>
+      <td>${r.used_by?'已用':'<span style="color:#0a8f5b;font-weight:600">可用</span>'}</td>
+      <td>${esc(r.used_username||'-')}</td>
+      <td><button class="btn-sm" style="background:#f1f5f9" onclick='copyText(${JSON.stringify(r.code)},"已复制")'>复制</button></td>
+    </tr>`).join('');
+}
+document.getElementById('adminCodeForm').onsubmit = async e => {
+  e.preventDefault();
+  try{
+    const fd = new FormData(e.target);
+    const r = await api('/api/admin/codes', { method:'POST', body:{ duration_days: Number(fd.get('duration_days')), count: Number(fd.get('count')) } });
+    toast(`已生成 ${r.codes.length} 个 ${r.planName} 卡密`); loadAdminCodes();
+  }catch(err){ toast(err.message); }
+};
+function copyUnusedCodes(){
+  const unused = ADMIN_CODES.filter(r=>!r.used_by).map(r=>r.code);
+  if(!unused.length) return toast('没有可用卡密');
+  copyText(unused.join('\n'), `已复制 ${unused.length} 个可用卡密`);
+}
+
+/* ========= 搜索 ========= */
+const searchBar = document.querySelector('.search-bar');
+document.getElementById('searchToggle').onclick = () => {
+  searchBar.classList.toggle('show');
+  if (searchBar.classList.contains('show')) setTimeout(() => document.getElementById('searchInput').focus(), 200);
+};
+document.querySelector('.search-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const kw = document.getElementById('searchInput').value.trim();
+  const cat = document.querySelector('.search-cat').value;
+  if(!kw && !cat){ toast('请输入关键词'); return; }
+  showHome();
+  const list = document.getElementById('courseList');
+  list.innerHTML = '<p style="color:#999;padding:20px">搜索中...</p>';
+  try{
+    const params = new URLSearchParams();
+    if(kw) params.set('keyword', kw);
+    if(cat) params.set('categoryId', cat);
+    params.set('size', 24);
+    const r = await api('/api/courses?'+params);
+    const items = r.list||[];
+    list.innerHTML = `<section class="module">
+      <div class="module-head"><h2>搜索：${esc(kw||'全部')} (${r.total})</h2></div>
+      ${items.length ? `<div class="grid">${items.map((d,i)=>cardEl(d,i)).join('')}</div>` : '<p style="color:#999;padding:20px">没有找到相关课程</p>'}
+    </section>`;
+  }catch(err){ toast(err.message); }
+});
+
+/* ========= 启动 ========= */
+(async function init(){
+  if(getToken()){
+    try{ const me = await api('/api/auth/me'); setAuth(null, me); }
+    catch(e){ clearAuth(); }
+  }
+  renderLoginButton();
+  loadCategories();
+  loadFeatured();
+  loadCourses(null);
+  loadVipFeed();
+})();
+</script>
+</body>
+</html>
