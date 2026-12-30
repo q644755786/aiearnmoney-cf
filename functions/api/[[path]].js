@@ -501,6 +501,67 @@ export async function onRequest(context) {
       return ok({ planName: row.plan_name, user: sanitizeUser(updated) });
     }
 
+    // ── Automated Ingestion Webhook (Bearer WEBHOOK_TOKEN) ────────────────────
+    if (method === "POST" && path === "/webhook/courses") {
+      if (!env.WEBHOOK_TOKEN) return fail("未配置 WEBHOOK_TOKEN 环境变量", 403);
+      const auth = request.headers.get("Authorization") || "";
+      const token = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
+      if (!token || token !== env.WEBHOOK_TOKEN) return fail("Webhook 密钥无效", 401, 401);
+
+      const body = await readJson(request);
+      const items = Array.isArray(body) ? body : Array.isArray(body?.items) ? body.items : body?.title ? [body] : [];
+      if (!items.length) return fail("请提供课程数组 items 或单条课程对象");
+
+      const { results: catRows } = await env.DB.prepare("SELECT id, name FROM categories").all();
+      const catByName = new Map((catRows || []).map((c) => [c.name.toLowerCase(), c.id]));
+
+      let inserted = 0;
+      let updated = 0;
+      let skipped = 0;
+
+      for (const raw of items.slice(0, 100)) {
+        const title = String(raw.title || "").trim();
+        const panUrl = String(raw.pan_url || raw.panUrl || "").trim();
+        if (!title) { skipped++; continue; }
+
+        let categoryId = Number(raw.category_id || raw.categoryId || 0);
+        if (!categoryId && (raw.category_name || raw.categoryName)) {
+          categoryId = catByName.get(String(raw.category_name || raw.categoryName).trim().toLowerCase()) || 1;
+        }
+        if (!categoryId) categoryId = 1;
+
+        const panType = String(raw.pan_type || raw.panType || (panUrl.includes("pan.quark.cn") ? "夸克网盘" : panUrl.includes("pan.baidu.com") ? "百度网盘" : "网盘")).trim();
+        const panCode = String(raw.pan_code || raw.panCode || "").trim();
+        const description = String(raw.description || `${title}。${panType}资源，会员可直接提取下载。`).trim();
+        const price = Number(raw.price ?? 19.9);
+        const isVipFree = raw.is_vip_free === 0 || raw.isVipFree === false ? 0 : 1;
+
+        const existing = await env.DB.prepare("SELECT id FROM courses WHERE title = ? LIMIT 1").bind(title).first();
+        if (existing) {
+          if (panUrl) {
+            await env.DB.prepare(
+              "UPDATE courses SET pan_type = ?, pan_url = ?, pan_code = ?, category_id = ?, updated_at = datetime('now') WHERE id = ?"
+            ).bind(panType, panUrl, panCode, categoryId, existing.id).run();
+            updated++;
+          } else {
+            skipped++;
+          }
+          continue;
+        }
+
+        await env.DB.prepare(
+          `INSERT INTO courses
+            (category_id, title, description, cover_gradient_idx, price, is_vip_free, is_featured, featured_type, pan_type, pan_url, pan_code, author)
+           VALUES (?, ?, ?, ?, ?, ?, 0, 'NONE', ?, ?, ?, 'AiEarnMoney')`
+        )
+          .bind(categoryId, title, description, Math.floor(Math.random() * 8), price, isVipFree, panType, panUrl, panCode)
+          .run();
+        inserted++;
+      }
+
+      return ok({ total: items.length, inserted, updated, skipped });
+    }
+
     // ── Admin Routes ──────────────────────────────────────────────────────────
     if (path.startsWith("/admin/")) {
       const user = await getCurrentUser(request, env);
