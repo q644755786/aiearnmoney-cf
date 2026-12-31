@@ -475,16 +475,24 @@ function shortCoverText(title, maxLen){
   const clean = String(title||'').replace(/^【[^】]*】\s*/, '').replace(/[｜|].*$/, '').trim();
   return clean.length > maxLen ? clean.slice(0, maxLen) + '…' : clean;
 }
+const COVER_IDS = new Set([18, 17, 24, 64, 76]);
+function coverImgUrl(d){
+  if (d.coverUrl) return d.coverUrl;
+  if (COVER_IDS.has(Number(d.id))) return `/covers/c${d.id}.jpg`;
+  return '';
+}
 function fcardEl(d, type){
   const g = coverBg(d, 0);
+  const imgUrl = coverImgUrl(d);
   const badge = d.isVipFree===0 ? '<span class="vip free">免费</span>' : '<span class="vip">VIP</span>';
-  const pan = d.panType ? `<span class="cover-eyebrow">${esc(d.categoryName||'精选')} · ${esc(d.panType)}</span>` : `<span class="cover-eyebrow">${esc(d.categoryName||'精选')}</span>`;
-  const sub = type==='big' ? `<span class="cover-sub">${esc((d.description||'').slice(0,38))}${(d.description||'').length>38?'…':''}</span>` : '';
+  const inner = imgUrl
+    ? `<img src="${esc(imgUrl)}" alt="${esc(d.title)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`
+    : `<span class="cover-eyebrow">${esc(d.categoryName||'精选')}${d.panType?' · '+esc(d.panType):''}</span>
+       <span class="cover-title">${esc(shortCoverText(d.title, type==='big'?28:18))}</span>
+       ${type==='big' ? `<span class="cover-sub">${esc((d.description||'').slice(0,38))}${(d.description||'').length>38?'…':''}</span>` : ''}`;
   return `<div class="fcard fcard--${type}" data-id="${d.id}" onclick="openCourse(${d.id})">
     <div class="thumb" style="background:${g}">
-      ${pan}
-      <span class="cover-title">${esc(shortCoverText(d.title, type==='big'?28:18))}</span>
-      ${sub}
+      ${inner}
     </div>
     ${badge}
     <div class="body">
@@ -507,11 +515,15 @@ async function loadFeatured(){
 /* ========= 渲染：课程列表 ========= */
 function cardEl(d, i){
   const g = coverBg(d, i);
+  const imgUrl = coverImgUrl(d);
   const badge = d.isVipFree===0 ? '<span class="card-vip free">免费</span>' : '<span class="card-vip">VIP</span>';
+  const inner = imgUrl
+    ? `<img src="${esc(imgUrl)}" alt="${esc(d.title)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`
+    : `<span class="cover-eyebrow">${esc(d.panType||'网盘资源')}</span>
+       <span class="cover-title">${esc(shortCoverText(d.title, 20))}</span>`;
   return `<div class="card" data-id="${d.id}" onclick="openCourse(${d.id})">
     <div class="card-thumb" style="background:${g}">
-      <span class="cover-eyebrow">${esc(d.panType||'网盘资源')}</span>
-      <span class="cover-title">${esc(shortCoverText(d.title, 20))}</span>
+      ${inner}
     </div>
     ${badge}
     <div class="card-body">
