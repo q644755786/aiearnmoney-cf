@@ -56,9 +56,18 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .featured-mini{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .fcard{position:relative;background:var(--card);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);transition:.25s;display:flex;flex-direction:column;cursor:pointer}
 .fcard:hover{transform:translateY(-4px);box-shadow:var(--shadow-h)}
-.fcard .thumb{position:relative;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;text-align:center;padding:10px}
-.fcard--big .thumb{height:298px;font-size:22px}
-.fcard--mini .thumb{height:104px;font-size:13px}
+.fcard .thumb{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;color:#fff;font-weight:700;text-align:left;padding:18px;overflow:hidden}
+.fcard .thumb::before{content:"";position:absolute;right:-36px;top:-36px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.16);pointer-events:none}
+.fcard .thumb::after{content:"";position:absolute;left:-24px;bottom:-48px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.1);pointer-events:none}
+.fcard--big .thumb{height:298px;font-size:24px;line-height:1.35}
+.fcard--mini .thumb{height:108px;font-size:13.5px;line-height:1.3;padding:12px 14px}
+.cover-eyebrow{font-size:11px;font-weight:700;letter-spacing:.5px;padding:2px 8px;border-radius:6px;background:rgba(255,255,255,.22);backdrop-filter:blur(6px);margin-bottom:8px;position:relative;z-index:1}
+.fcard--mini .cover-eyebrow{font-size:10px;padding:1px 6px;margin-bottom:5px}
+.cover-title{position:relative;z-index:1;text-shadow:0 2px 10px rgba(0,0,0,.18);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cover-sub{position:relative;z-index:1;margin-top:8px;font-size:12.5px;font-weight:500;color:rgba(255,255,255,.88)}
+.card-thumb{height:136px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;color:#fff;font-size:15px;font-weight:700;line-height:1.35;text-align:left;padding:14px;position:relative;overflow:hidden}
+.card-thumb::before{content:"";position:absolute;right:-26px;top:-26px;width:106px;height:106px;border-radius:50%;background:rgba(255,255,255,.16);pointer-events:none}
+.card-thumb::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.22) 100%);pointer-events:none}
 .fcard .vip{position:absolute;top:10px;left:10px;background:linear-gradient(135deg,#ffd06b,#f7b733);color:#7a4b00;font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px}
 .fcard .vip.free{background:linear-gradient(135deg,#34d399,#059669);color:#fff}
 .fcard .body{padding:12px 14px;flex:1;display:flex;flex-direction:column}
@@ -82,7 +91,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 
 .card{position:relative;background:var(--card);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);transition:.25s;cursor:pointer}
 .card:hover{transform:translateY(-6px);box-shadow:var(--shadow-h)}
-.card-thumb{height:130px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:600;text-align:center;padding:12px}
+/* .card-thumb styled above with SaaS typographic cover */
 .card-vip{position:absolute;top:10px;right:10px;background:linear-gradient(135deg,#ffd06b,#f7b733);color:#7a4b00;font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px}
 .card-vip.free{background:linear-gradient(135deg,#34d399,#059669);color:#fff}
 .card-body{padding:12px 14px 14px}
@@ -452,11 +461,31 @@ function fmeta(d){
     <span class="fprice">${d.isVipFree===0 && Number(d.price)===0 ? '免费' : '¥'+d.price}</span>
   </div>`;
 }
+const COVER_THEMES = {
+  'Ai实战教程': ['linear-gradient(135deg,#0f172a,#1d4ed8)', 'linear-gradient(135deg,#1e3a8a,#0284c7)', 'linear-gradient(135deg,#312e81,#4f46e5)'],
+  'Ai软件':     ['linear-gradient(135deg,#064e3b,#059669)', 'linear-gradient(135deg,#134e4a,#0d9488)'],
+  '出海实战':   ['linear-gradient(135deg,#7c2d12,#ea580c)', 'linear-gradient(135deg,#78350f,#d97706)'],
+  'Ai副业分享': ['linear-gradient(135deg,#581c87,#db2777)', 'linear-gradient(135deg,#701a75,#9333ea)', 'linear-gradient(135deg,#831843,#e11d48)']
+};
+function coverBg(d, idx){
+  const pool = COVER_THEMES[d.categoryName] || GRADIENTS;
+  return pool[(d.coverGradientIdx || idx || 0) % pool.length];
+}
+function shortCoverText(title, maxLen){
+  const clean = String(title||'').replace(/^【[^】]*】\s*/, '').replace(/[｜|].*$/, '').trim();
+  return clean.length > maxLen ? clean.slice(0, maxLen) + '…' : clean;
+}
 function fcardEl(d, type){
-  const g = GRADIENTS[(d.coverGradientIdx||0) % GRADIENTS.length];
+  const g = coverBg(d, 0);
   const badge = d.isVipFree===0 ? '<span class="vip free">免费</span>' : '<span class="vip">VIP</span>';
+  const pan = d.panType ? `<span class="cover-eyebrow">${esc(d.categoryName||'精选')} · ${esc(d.panType)}</span>` : `<span class="cover-eyebrow">${esc(d.categoryName||'精选')}</span>`;
+  const sub = type==='big' ? `<span class="cover-sub">${esc((d.description||'').slice(0,38))}${(d.description||'').length>38?'…':''}</span>` : '';
   return `<div class="fcard fcard--${type}" data-id="${d.id}" onclick="openCourse(${d.id})">
-    <div class="thumb" style="background:${g}">${esc(type==='big'?d.title.slice(0,16):d.title.slice(0,10))}</div>
+    <div class="thumb" style="background:${g}">
+      ${pan}
+      <span class="cover-title">${esc(shortCoverText(d.title, type==='big'?28:18))}</span>
+      ${sub}
+    </div>
     ${badge}
     <div class="body">
       <div class="flabel">${esc(d.categoryName||'实操项目')}</div>
@@ -477,15 +506,18 @@ async function loadFeatured(){
 
 /* ========= 渲染：课程列表 ========= */
 function cardEl(d, i){
-  const g = GRADIENTS[(d.coverGradientIdx||i)%GRADIENTS.length];
+  const g = coverBg(d, i);
   const badge = d.isVipFree===0 ? '<span class="card-vip free">免费</span>' : '<span class="card-vip">VIP</span>';
   return `<div class="card" data-id="${d.id}" onclick="openCourse(${d.id})">
-    <div class="card-thumb" style="background:${g}">${esc(d.title.slice(0,10))}</div>
+    <div class="card-thumb" style="background:${g}">
+      <span class="cover-eyebrow">${esc(d.panType||'网盘资源')}</span>
+      <span class="cover-title">${esc(shortCoverText(d.title, 20))}</span>
+    </div>
     ${badge}
     <div class="card-body">
       <span class="card-cat">${esc(d.categoryName||'')}</span>
       <h3 class="card-title">${esc(d.title)}</h3>
-      <p class="card-desc">${esc(d.description||(d.title+' —— 完整版教程资料，持续更新，会员免费下载。'))}</p>
+      <p class="card-desc">${esc(d.description||'完整版教程资料，持续更新，VIP 会员可直接提取网盘链接。')}</p>
       <div class="card-meta">
         <span class="card-author"><span class="card-avatar"></span>${esc(d.author||'AiEarnMoney')}</span>
         <span class="card-price">${d.isVipFree===0 && Number(d.price)===0 ? '免费' : '¥'+d.price+'<small>起</small>'}</span>
