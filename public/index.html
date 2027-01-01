@@ -56,7 +56,12 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .content{max-width:var(--max);margin:0 auto;padding:24px 20px 44px}
 .center{min-width:0}
 
-/* ========= 徽章（放在文字区，不遮挡封面图） ========= */
+/* ========= 封面左上角 VIP / 免费 角标 ========= */
+.cover-corner{position:absolute;top:10px;left:10px;z-index:2;font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px;letter-spacing:.3px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.cover-corner.vip{background:linear-gradient(135deg,#ffe9a8,#ffd06b);color:#7a4b00}
+.cover-corner.free{background:linear-gradient(135deg,#34d399,#059669);color:#fff}
+
+/* ========= 徽章 ========= */
 .badge-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:7px}
 .tag-cat{font-size:11.5px;color:var(--blue);background:var(--blue-soft);padding:2px 8px;border-radius:6px;font-weight:500;white-space:nowrap}
 .tag-vip{font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;white-space:nowrap;background:linear-gradient(135deg,#ffe9a8,#ffd06b);color:#7a4b00}
@@ -352,22 +357,39 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
     <span class="vip-badge">LIFETIME VIP</span>
     <div class="vip-inner">
       <h1>终身 VIP</h1>
-      <p class="vip-sub">非 VIP 免费资源可直接下载 · VIP 一次开通，全站资源永久解锁</p>
+      <p class="vip-sub">加微信沟通确认并付款，人工秒开终身会员 + 拉群 + 安排 1v1 免费咨询</p>
       <div class="vip-card">
         <div class="top">终身 VIP 会员</div>
         <div class="body">
           <div class="price" id="vipPriceText">¥99<small>/ 终身</small></div>
           <div class="orig-line" id="vipOrigLine">限时福利价 · 后期稳定恢复 ¥199 终身</div>
           <span class="term">一次开通 · 永久有效</span>
-          <div class="feat">非 VIP 免费资源免付费直接下载</div>
-          <div class="feat">全部 VIP 专享网盘链接无限提取</div>
-          <div class="feat">持续更新 AI 实战 / 软件 / 出海 / 副业教程</div>
-          <input type="text" class="vip-redeem-input" id="vipCodeInput" placeholder="输入卡密 / 兑换码，如 PERM-XXXX">
-          <a href="#" class="buy" id="vipRedeemBtn">立即兑换开通</a>
-          <p id="vipContactHint" style="font-size:12px;color:#8e8e93;margin-top:8px"></p>
-          <div style="margin-top:12px;display:flex;flex-direction:column;align-items:center;gap:6px">
-            <img src="./wechat-qr.jpg" alt="微信扫码联系站长" style="width:128px;height:128px;border-radius:10px;border:1px solid #ece6cf;padding:4px;background:#fff">
-            <span style="font-size:11.5px;color:#9a8b68">微信扫码购买卡密 / 咨询</span>
+          <div class="feat">终身会员群</div>
+          <div class="feat">1v1 一次免费咨询</div>
+          <div class="feat">网站所有资源可以下载，终身有效</div>
+
+          <div style="margin:18px 0 12px;padding:14px 12px;background:#faf7ec;border:1px solid #ece3c6;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:8px">
+            <img src="./wechat-qr.jpg" alt="微信扫码联系站长" style="width:168px;height:168px;border-radius:10px;border:1px solid #e5dbb8;padding:4px;background:#fff">
+            <span style="font-size:13px;font-weight:700;color:#5a4a2a">微信扫码联系站长开通</span>
+            <p id="vipContactHint" style="font-size:12px;color:#8c7c57;line-height:1.5;margin:0"></p>
+          </div>
+
+          <div id="vipAccountTip" style="font-size:12.5px;color:#5a4a2a;background:#f3eedb;border-radius:10px;padding:10px 12px;margin-bottom:10px;line-height:1.6;text-align:left"></div>
+
+          <div style="font-size:12px;color:#7a6a3a;text-align:left;line-height:1.75;padding:0 4px">
+            <strong>开通步骤：</strong><br>
+            1. 先在本站右上角注册登录账号<br>
+            2. 微信扫码联系站长，确认权益后付款 <b id="vipStepPrice">¥99</b><br>
+            3. 发送你的站内用户名或邮箱，秒开终身 VIP + 拉群
+          </div>
+
+          <div style="margin-top:16px;border-top:1px dashed #e8dfc2;padding-top:14px;text-align:left">
+            <div style="font-size:13.5px;font-weight:700;color:#5a4a2a;margin-bottom:8px;text-align:center">加入我们，一起开创网络事业</div>
+            <div style="font-size:12.5px;color:#7a6a3a;line-height:1.8;display:flex;flex-direction:column;gap:6px">
+              <div><strong>同频伙伴交流：</strong>和一群认真做 AI、自媒体与副业的朋友同行，互通项目经验与踩坑避雷，少走弯路。</div>
+              <div><strong>一线实战共享：</strong>群内持续同步新玩法、工具与实操思路，遇到卡点随时交流拆解。</div>
+              <div><strong>长期陪伴成长：</strong>不只卖一份教程，而是长期资源更新与 1v1 方向咨询，一起把副业做成事业。</div>
+            </div>
           </div>
         </div>
       </div>
@@ -417,7 +439,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
     <div class="modal-tabs" id="adminTabs">
       <button class="tab active" data-admin-tab="stats">数据统计</button>
       <button class="tab" data-admin-tab="courses">教程与详情管理</button>
-      <button class="tab" data-admin-tab="codes">VIP 卡密管理</button>
+      <button class="tab" data-admin-tab="codes">客户与开通 VIP</button>
     </div>
 
     <!-- 1. 数据统计面板 -->
@@ -480,26 +502,57 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
       <div id="adminCoursesPager"></div>
     </div>
 
-    <!-- 3. VIP 卡密管理 -->
+    <!-- 3. 客户与手动开通 VIP（含备用卡密） -->
     <div id="adminCodesPane" style="display:none">
-      <form class="modal-form" id="adminCodeForm" style="flex-direction:row;flex-wrap:wrap;align-items:center">
-        <select name="duration_days" id="codePlanSelect" style="flex:1;min-width:150px">
-          <option value="0">终身VIP（永久）</option>
-          <option value="30">月度VIP（30天）</option>
-          <option value="90">季度VIP（90天）</option>
-          <option value="365">年度VIP（365天）</option>
-        </select>
-        <input name="amount" id="codeAmountInput" type="number" step="1" min="0" value="99" placeholder="金额(元)" style="width:100px" title="统计营收用金额（元）">
-        <input name="count" type="number" min="1" max="50" value="5" style="width:80px" title="生成数量">
-        <button type="submit" class="submit" style="padding:0 18px;margin:0">批量生成</button>
-        <button type="button" onclick="copyUnusedCodes()" style="padding:0 14px;height:43px;border-radius:11px;background:#f1f5f9;font-size:13px">复制可用</button>
-      </form>
+      <div class="stats-section" style="margin-top:0;background:#fffbeb;border-color:#fde68a">
+        <div class="stats-section-head" style="margin-bottom:8px">
+          <h4>一键手动开通 VIP（自动计入统计与营收）</h4>
+        </div>
+        <form class="modal-form" id="adminGrantVipForm" style="flex-direction:row;flex-wrap:wrap;align-items:center">
+          <input name="account" placeholder="客户用户名或邮箱 *" required style="flex:1.4;min-width:190px">
+          <select name="duration_days" id="grantPlanSelect" style="flex:1;min-width:140px">
+            <option value="0">终身VIP（永久）</option>
+            <option value="30">月度VIP（30天）</option>
+            <option value="90">季度VIP（90天）</option>
+            <option value="365">年度VIP（365天）</option>
+          </select>
+          <input name="amount" id="grantAmountInput" type="number" step="1" min="0" value="99" placeholder="金额(元)" style="width:96px" title="记录的充值金额（元）">
+          <button type="submit" class="submit" style="padding:0 20px;margin:0;background:linear-gradient(135deg,#f59e0b,#d97706)">一键开通</button>
+        </form>
+      </div>
+
+      <div class="admin-toolbar">
+        <input type="text" id="adminUserSearch" placeholder="搜索注册客户用户名或邮箱..." oninput="loadAdminUsers()">
+        <button type="button" class="btn-sm" style="background:var(--blue-soft);color:var(--blue)" onclick="loadAdminUsers()">刷新客户</button>
+      </div>
       <div style="overflow-x:auto">
         <table class="admin-table">
-          <thead><tr><th>卡密</th><th>套餐</th><th>金额</th><th>状态</th><th>充值客户 / 时间</th><th>操作</th></tr></thead>
-          <tbody id="adminCodesBody"></tbody>
+          <thead><tr><th>ID</th><th>用户名</th><th>邮箱</th><th>会员状态</th><th>累计充值</th><th>注册时间</th><th>操作</th></tr></thead>
+          <tbody id="adminUsersBody"></tbody>
         </table>
       </div>
+
+      <details style="margin-top:20px;border-top:1px dashed #e2e8f0;padding-top:14px">
+        <summary style="font-size:13px;font-weight:600;color:#64748b;cursor:pointer;margin-bottom:10px">卡密生成与充值流水（备用）</summary>
+        <form class="modal-form" id="adminCodeForm" style="flex-direction:row;flex-wrap:wrap;align-items:center">
+          <select name="duration_days" id="codePlanSelect" style="flex:1;min-width:150px">
+            <option value="0">终身VIP（永久）</option>
+            <option value="30">月度VIP（30天）</option>
+            <option value="90">季度VIP（90天）</option>
+            <option value="365">年度VIP（365天）</option>
+          </select>
+          <input name="amount" id="codeAmountInput" type="number" step="1" min="0" value="99" placeholder="金额(元)" style="width:100px" title="统计营收用金额（元）">
+          <input name="count" type="number" min="1" max="50" value="5" style="width:80px" title="生成数量">
+          <button type="submit" class="submit" style="padding:0 18px;margin:0">批量生成</button>
+          <button type="button" onclick="copyUnusedCodes()" style="padding:0 14px;height:43px;border-radius:11px;background:#f1f5f9;font-size:13px">复制可用</button>
+        </form>
+        <div style="overflow-x:auto">
+          <table class="admin-table">
+            <thead><tr><th>卡密</th><th>套餐</th><th>金额</th><th>状态</th><th>充值客户 / 时间</th><th>操作</th></tr></thead>
+            <tbody id="adminCodesBody"></tbody>
+          </table>
+        </div>
+      </details>
     </div>
   </div>
 </div>
@@ -667,6 +720,19 @@ function goCategory(catId){ location.hash = `#/cat/${catId}`; }
 function goCourse(id){ location.hash = `#/course/${id}`; }
 function goVip(){ location.hash = '#/vip'; }
 
+function renderVipAccountTip(){
+  const tip = document.getElementById('vipAccountTip');
+  if(!tip) return;
+  const u = getUser();
+  if(u){
+    const st = u.vipLevel === 'VIP' ? '（当前已是 VIP）' : '（当前普通账号）';
+    tip.innerHTML = `已登录：<strong>${esc(u.username)}</strong> / ${esc(u.email)} ${st}
+      <button type="button" class="btn-sm" style="background:#fff;border:1px solid #d6c178;color:#5a4a2a;margin-left:6px" onclick='copyText(${JSON.stringify(u.username + " / " + u.email)},"账号已复制，发给站长即可开通")'>复制发给站长</button>`;
+  }else{
+    tip.innerHTML = `还没有登录？<a href="javascript:void(0)" onclick="openModal('loginModal')" style="color:#1d4ed8;font-weight:700;text-decoration:underline">点击先注册 / 登录账号</a>，付款后发账号给站长即可开通。`;
+  }
+}
+
 function handleRoute(){
   const raw = location.hash || '#/';
   const searchMatch = raw.match(/^#\/search\?(.*)$/);
@@ -677,6 +743,7 @@ function handleRoute(){
     hideAllViews();
     vipView.classList.add('show');
     setActiveNav('');
+    renderVipAccountTip();
     document.title = '开通终身 VIP - AiEarnMoney';
     window.scrollTo({top:0, behavior:'instant'});
     return;
@@ -745,6 +812,11 @@ async function loadCategories(){
 }
 
 /* ========= 首页精选 1+4 ========= */
+function coverCornerBadge(isVipFree){
+  return isVipFree === 0
+    ? '<span class="cover-corner free">免费</span>'
+    : '<span class="cover-corner vip">VIP</span>';
+}
 function fcardEl(d, type){
   const g = coverBg(d, 0);
   const title = cleanTitle(d.title);
@@ -753,11 +825,11 @@ function fcardEl(d, type){
   return `<div class="fcard fcard--${type}" onclick="goCourse(${d.id})">
     <div class="thumb" style="background:${g}">
       <img src="${esc(imgUrl)}" alt="${esc(title)}" loading="lazy" onerror="handleImgError(this, ${JSON.stringify(title).replace(/"/g,'&quot;')}, ${JSON.stringify(d.categoryName||'精选').replace(/"/g,'&quot;')})">
+      ${coverCornerBadge(d.isVipFree)}
     </div>
     <div class="body">
       <div class="badge-row">
         <span class="tag-cat">${esc(d.categoryName||'精选')}</span>
-        ${accessBadge(d.isVipFree)}
         ${type==='big' && d.panType ? `<span class="tag-pan">${esc(d.panType)}</span>` : ''}
       </div>
       <h3 class="ftitle">${esc(title)}</h3>
@@ -798,11 +870,11 @@ function cardEl(d, i){
   return `<div class="card" onclick="goCourse(${d.id})">
     <div class="card-thumb" style="background:${g}">
       <img src="${esc(imgUrl)}" alt="${esc(title)}" loading="lazy" onerror="handleImgError(this, ${JSON.stringify(title).replace(/"/g,'&quot;')}, ${JSON.stringify(d.categoryName||'教程').replace(/"/g,'&quot;')})">
+      ${coverCornerBadge(d.isVipFree)}
     </div>
     <div class="card-body">
       <div class="badge-row">
         <span class="tag-cat">${esc(d.categoryName||'')}</span>
-        ${accessBadge(d.isVipFree)}
       </div>
       <h3 class="card-title">${esc(title)}</h3>
       <p class="card-desc">${esc(d.description||'点击进入详情页查看完整项目介绍与网盘下载方式。')}</p>
@@ -926,12 +998,6 @@ async function loadCategoryList(){
       : (catObj ? catObj.name : '全部教程');
     document.title = `${heading} - 第 ${listState.page} 页 - AiEarnMoney`;
 
-    const filterBtns = [
-      { key: '', label: '全部' },
-      { key: 'free', label: '非VIP免费' },
-      { key: 'vip', label: 'VIP专享' }
-    ].map(f => `<button class="filter-pill ${listState.access===f.key?'active':''}" onclick="setAccessFilter('${f.key}')">${f.label}</button>`).join('');
-
     list.innerHTML = `
       <div class="breadcrumb" style="margin-bottom:14px">
         <a href="#/">首页</a><span class="sep">›</span>
@@ -940,7 +1006,6 @@ async function loadCategoryList(){
       <section class="module">
         <div class="module-head">
           <h2>${esc(heading)} <span class="module-count">共 ${listState.total} 个</span></h2>
-          <div class="filter-bar">${filterBtns}</div>
         </div>
         ${items.length
           ? `<div class="grid">${items.map((d,i)=>cardEl(d,i)).join('')}</div>`
@@ -1063,7 +1128,9 @@ function buildDetailHtml(c){
 
           <ul class="side-perks">
             <li>${esc(c.panType||'夸克网盘')}资源，转存即可观看</li>
-            <li>${isFree ? '免费资源无需充值，点击即取' : '一次开通终身 VIP，全站所有资源通用'}</li>
+            ${isFree
+              ? '<li>免费资源无需充值，点击即取</li>'
+              : '<li>包含：终身会员群</li><li>包含：1v1 一次免费咨询</li><li>网站所有资源可以下载，终身有效</li>'}
             <li>链接如失效可联系站长及时补链</li>
           </ul>
         </div>
@@ -1139,6 +1206,7 @@ function renderLoginButton(){
       if(confirm(`账号：${u.username} (${tag})\n确定退出登录？`)){
         clearAuth(); toast('已退出登录');
         if(location.hash.startsWith('#/course/')) renderCourseDetail(Number(location.hash.split('/')[2]));
+        if(location.hash === '#/vip') renderVipAccountTip();
       }
     };
     adminBtn.style.display = u.role === 'ADMIN' ? 'flex' : 'none';
@@ -1177,6 +1245,7 @@ document.querySelector('.modal-form[data-panel="login"]').addEventListener('subm
     closeModal('loginModal');
     toast('登录成功，欢迎回来 ' + r.user.username);
     if(location.hash.startsWith('#/course/')) renderCourseDetail(Number(location.hash.split('/')[2]));
+    if(location.hash === '#/vip') renderVipAccountTip();
   }catch(err){ toast(err.message); }
 });
 document.querySelector('.modal-form[data-panel="register"]').addEventListener('submit', async e => {
@@ -1187,6 +1256,7 @@ document.querySelector('.modal-form[data-panel="register"]').addEventListener('s
     setAuth(r.token, r.user);
     closeModal('loginModal');
     toast('注册成功！');
+    if(location.hash === '#/vip') renderVipAccountTip();
   }catch(err){ toast(err.message); }
 });
 
@@ -1194,29 +1264,21 @@ document.querySelector('.modal-form[data-panel="register"]').addEventListener('s
 document.getElementById('vipToggle').onclick = goVip;
 document.getElementById('vipPriceText').innerHTML = `¥${SITE_CONFIG.vipPrice}<small>/ 终身</small>`;
 document.getElementById('vipOrigLine').textContent = `当前福利价 · 后期稳定恢复 ¥${SITE_CONFIG.vipOriginalPrice} 终身`;
+document.getElementById('vipStepPrice').textContent = `¥${SITE_CONFIG.vipPrice}`;
 document.getElementById('footerDisclaimer').textContent = SITE_CONFIG.disclaimer;
 document.getElementById('vipContactHint').textContent = SITE_CONFIG.wechat
-  ? `没有卡密？联系站长购买（微信：${SITE_CONFIG.wechat} / QQ：${SITE_CONFIG.qq}）`
-  : `没有卡密？扫码或联系站长购买（QQ：${SITE_CONFIG.qq}）`;
+  ? `站长微信：${SITE_CONFIG.wechat} ｜ QQ：${SITE_CONFIG.qq}`
+  : `QQ：${SITE_CONFIG.qq}（扫码直接加站长微信）`;
 document.getElementById('codeAmountInput').value = SITE_CONFIG.vipPrice;
+document.getElementById('grantAmountInput').value = SITE_CONFIG.vipPrice;
 document.getElementById('codePlanSelect').addEventListener('change', e => {
   const days = Number(e.target.value);
   document.getElementById('codeAmountInput').value = days === 0 ? SITE_CONFIG.vipPrice : days === 30 ? 29 : days === 90 ? 59 : 89;
 });
-
-document.getElementById('vipRedeemBtn').onclick = async e => {
-  e.preventDefault();
-  if(!getUser()){ openModal('loginModal'); return toast('请先登录再兑换卡密'); }
-  const code = document.getElementById('vipCodeInput').value.trim();
-  if(!code) return toast('请输入卡密 / 兑换码');
-  try{
-    const r = await api('/api/vip/redeem', { method:'POST', body:{ code } });
-    setAuth(null, r.user);
-    document.getElementById('vipCodeInput').value = '';
-    toast('兑换成功，已开通 ' + r.planName);
-    loadVipFeed();
-  }catch(err){ toast(err.message); }
-};
+document.getElementById('grantPlanSelect').addEventListener('change', e => {
+  const days = Number(e.target.value);
+  document.getElementById('grantAmountInput').value = days === 0 ? SITE_CONFIG.vipPrice : days === 30 ? 29 : days === 90 ? 59 : 89;
+});
 
 /* ========= 管理员后台（含数据统计看板） ========= */
 document.getElementById('adminToggle').onclick = () => {
@@ -1233,8 +1295,73 @@ function switchAdminTab(tab){
   document.getElementById('adminCodesPane').style.display = tab === 'codes' ? 'block' : 'none';
   if(tab === 'stats') loadAdminStats();
   else if(tab === 'courses') loadAdminCourses();
-  else loadAdminCodes();
+  else { loadAdminUsers(); loadAdminCodes(); }
 }
+
+async function loadAdminUsers(){
+  const tbody = document.getElementById('adminUsersBody');
+  if(!tbody) return;
+  const q = (document.getElementById('adminUserSearch')?.value || '').trim();
+  try{
+    const users = await api('/api/admin/users' + (q ? '?q=' + encodeURIComponent(q) : ''));
+    tbody.innerHTML = users.map(u => `
+      <tr>
+        <td>${u.id}</td>
+        <td><b>${esc(u.username)}</b></td>
+        <td style="font-size:12px;color:#475569">${esc(u.email)}</td>
+        <td>${u.vipLevel === 'VIP'
+          ? `<span class="tag-vip">${u.isPermanent ? '终身VIP' : 'VIP'}</span>`
+          : '<span style="color:#94a3b8">普通</span>'}</td>
+        <td style="font-size:12px">${u.rechargeCount ? `¥${u.totalPaid} (${u.rechargeCount}笔)` : '-'}</td>
+        <td style="font-size:11.5px;white-space:nowrap">${fmtCnTime(u.createdAt)}</td>
+        <td style="white-space:nowrap">
+          <button class="btn-sm" style="background:#fef3c7;color:#92400e" onclick='quickGrantVip(${JSON.stringify(u.username)})'>开通终身</button>
+          ${u.vipLevel === 'VIP' ? `<button class="btn-sm" style="background:#fce8e6;color:#d93025" onclick="revokeUserVip(${u.id})">取消VIP</button>` : ''}
+        </td>
+      </tr>`).join('') || '<tr><td colspan="7" style="text-align:center;color:#999">暂无注册客户</td></tr>';
+  }catch(e){
+    tbody.innerHTML = `<tr><td colspan="7" style="color:#d93025">加载失败：${esc(e.message)}</td></tr>`;
+  }
+}
+
+async function quickGrantVip(username){
+  if(!confirm(`确认为客户「${username}」开通终身 VIP，并记入 ¥${SITE_CONFIG.vipPrice} 充值统计？`)) return;
+  try{
+    const r = await api('/api/admin/users/grant-vip', {
+      method:'POST',
+      body:{ account: username, duration_days: 0, amount: SITE_CONFIG.vipPrice }
+    });
+    toast(`已为 ${r.user.username} 开通 ${r.planName}（¥${r.amount}）`);
+    loadAdminUsers(); loadAdminCodes(); loadVipFeed();
+  }catch(err){ toast(err.message); }
+}
+
+async function revokeUserVip(id){
+  if(!confirm('确认取消该客户的 VIP 身份？（历史充值记录会保留）')) return;
+  try{
+    await api(`/api/admin/users/${id}/revoke-vip`, { method:'POST' });
+    toast('已取消 VIP'); loadAdminUsers();
+  }catch(err){ toast(err.message); }
+}
+
+document.getElementById('adminGrantVipForm').onsubmit = async e => {
+  e.preventDefault();
+  try{
+    const fd = new FormData(e.target);
+    const r = await api('/api/admin/users/grant-vip', {
+      method:'POST',
+      body:{
+        account: String(fd.get('account') || '').trim(),
+        duration_days: Number(fd.get('duration_days')),
+        amount: Number(fd.get('amount') ?? SITE_CONFIG.vipPrice)
+      }
+    });
+    e.target.reset();
+    document.getElementById('grantAmountInput').value = SITE_CONFIG.vipPrice;
+    toast(`已为 ${r.user.username} 开通 ${r.planName}（¥${r.amount}），已记入统计`);
+    loadAdminUsers(); loadAdminCodes(); loadVipFeed();
+  }catch(err){ toast(err.message); }
+};
 
 async function loadAdminStats(){
   const box = document.getElementById('adminStatsContent');

@@ -283,7 +283,7 @@ export async function onRequest(context) {
           price: 99,
           originalPrice: 199,
           durationText: "一次开通 · 永久有效",
-          perks: ["非 VIP 免费资源可直接下载", "VIP 专享资源无限提取下载", "持续更新 AI 实战 / 副业 / 出海教程"],
+          perks: ["终身会员群", "1v1 一次免费咨询", "网站所有资源可以下载，终身有效"],
         },
       ]);
     }
@@ -872,6 +872,100 @@ export async function onRequest(context) {
         const id = Number(adminCourseMatch[1]);
         await env.DB.prepare("DELETE FROM courses WHERE id = ?").bind(id).run();
         return ok({ deleted: id });
+      }
+
+      // ── Admin Users & Manual VIP Activation ─────────────────────────────────
+      if (method === "GET" && path === "/admin/users") {
+        const q = (url.searchParams.get("q") || "").trim();
+        const where = ["u.role != 'ADMIN'"];
+        const binds = [];
+        if (q) {
+          where.push("(LOWER(u.email) LIKE LOWER(?) OR LOWER(u.username) LIKE LOWER(?))");
+          binds.push(`%${q}%`, `%${q}%`);
+        }
+        const { results } = await env.DB.prepare(
+          `SELECT u.id, u.username, u.email, u.vip_level, u.vip_expire_at, u.created_at,
+                  (SELECT COUNT(*) FROM redeem_codes r WHERE r.used_by = u.id) AS recharge_count,
+                  (SELECT COALESCE(SUM(COALESCE(r.amount, 99)), 0) FROM redeem_codes r WHERE r.used_by = u.id) AS total_paid
+           FROM users u
+           WHERE ${where.join(" AND ")}
+           ORDER BY u.id DESC
+           LIMIT 200`
+        )
+          .bind(...binds)
+          .all();
+        const list = (results || []).map((u) => ({
+          id: u.id,
+          username: u.username,
+          email: u.email,
+          vipLevel: isVipActive(u) ? "VIP" : "NORMAL",
+          vipExpireAt: u.vip_expire_at,
+          isPermanent: Boolean(u.vip_expire_at && u.vip_expire_at.startsWith("9999-")),
+          createdAt: u.created_at,
+          rechargeCount: Number(u.recharge_count || 0),
+          totalPaid: Number(u.total_paid || 0),
+        }));
+        return ok(list);
+      }
+
+      if (method === "POST" && path === "/admin/users/grant-vip") {
+        const b = await readJson(request);
+        const account = String(b?.account || "").trim();
+        if (!account) return fail("请输入客户用户名或邮箱");
+
+        const target = await env.DB.prepare(
+          "SELECT id, email, username, vip_level, vip_expire_at, role, created_at FROM users WHERE LOWER(email) = LOWER(?) OR username = ? LIMIT 1"
+        )
+          .bind(account, account)
+          .first();
+        if (!target) return fail("未找到该客户账号，请确认对方已完成注册", 404);
+
+        const durationDays = Number(b?.duration_days ?? 0);
+        const amount = Number(b?.amount ?? (durationDays === 0 ? 99 : durationDays === 30 ? 29 : 59));
+        const planName =
+          String(b?.plan_name || "").trim() ||
+          (durationDays === 0 ? "终身VIP" : durationDays === 30 ? "月度VIP" : `${durationDays}天VIP`);
+
+        let newExpire;
+        if (durationDays === 0 || (target.vip_expire_at && target.vip_expire_at.startsWith("9999-"))) {
+          newExpire = "9999-12-31T23:59:59.000Z";
+        } else {
+          const currentMs =
+            target.vip_expire_at && new Date(target.vip_expire_at).getTime() > Date.now()
+              ? new Date(target.vip_expire_at).getTime()
+              : Date.now();
+          newExpire = new Date(currentMs + durationDays * 86400 * 1000).toISOString();
+        }
+
+        const nowIso = new Date().toISOString();
+        const manualCode = randomCode("MANUAL");
+        await env.DB.prepare("UPDATE users SET vip_level = 'VIP', vip_expire_at = ? WHERE id = ?")
+          .bind(newExpire, target.id)
+          .run();
+        await env.DB.prepare(
+          "INSERT INTO redeem_codes (code, plan_name, duration_days, amount, used_by, used_at) VALUES (?, ?, ?, ?, ?, ?)"
+        )
+          .bind(manualCode, planName, durationDays, amount, target.id, nowIso)
+          .run();
+
+        const updated = await env.DB.prepare(
+          "SELECT id, email, username, vip_level, vip_expire_at, role, created_at FROM users WHERE id = ?"
+        )
+          .bind(target.id)
+          .first();
+        return ok({ planName, amount, recordCode: manualCode, user: sanitizeUser(updated) });
+      }
+
+      const revokeMatch = path.match(/^\/admin\/users\/(\d+)\/revoke-vip$/);
+      if (method === "POST" && revokeMatch) {
+        const id = Number(revokeMatch[1]);
+        const target = await env.DB.prepare("SELECT id, role FROM users WHERE id = ?").bind(id).first();
+        if (!target) return fail("客户不存在", 404);
+        if (target.role === "ADMIN") return fail("不能取消管理员权限", 400);
+        await env.DB.prepare("UPDATE users SET vip_level = 'NORMAL', vip_expire_at = NULL WHERE id = ?")
+          .bind(id)
+          .run();
+        return ok({ id, vipLevel: "NORMAL" });
       }
 
       // List redeem codes
