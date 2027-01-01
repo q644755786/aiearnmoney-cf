@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AiEarnMoney — AI 实战教程与会员订阅指南</title>
+  <meta name="description" content="10年程序员，梭哈X，梭哈AI。分享实用的 AI 工具教程、避坑指南、变现思路，以及 ChatGPT / Claude / Gemini / Grok / Cursor 会员订阅与代充服务。" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0f172a;
+      --primary-hover: #1e293b;
+      --primary-text: #ffffff;
+      --accent: #f59e0b;
+      --accent-soft: #fef3c7;
+      --accent-text: #92400e;
+      --blue: #0284c7;
+      --blue-soft: #e0f2fe;
+      --blue-text: #0369a1;
+      --green: #059669;
+      --green-soft: #d1fae5;
+      --green-text: #065f46;
+      --purple: #7c3aed;
+      --purple-soft: #ede9fe;
+      --purple-text: #5b21b6;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --red-text: #991b1b;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.04);
+      --radius: 14px;
+    }
+
+    html.dark {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-soft: #1e293b;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #1e293b;
+      --primary: #f59e0b;
+      --primary-hover: #d97706;
+      --primary-text: #0f172a;
+      --accent-soft: rgba(245, 158, 11, 0.16);
+      --accent-text: #fcd34d;
+      --blue-soft: rgba(2, 132, 199, 0.18);
+      --blue-text: #7dd3fc;
+      --green-soft: rgba(5, 150, 105, 0.18);
+      --green-text: #6ee7b7;
+      --purple-soft: rgba(124, 58, 237, 0.2);
+      --purple-text: #c4b5fd;
+      --red-soft: rgba(220, 38, 38, 0.2);
+      --red-text: #fca5a5;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+
+    .container {
+      width: 100%;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      font-weight: 900;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+    }
+    .brand-sub {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      display: block;
+      line-height: 1.1;
+      margin-top: 1px;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav a {
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: all 0.15s ease;
+    }
+    .nav a:hover {
+      color: var(--text);
+      background: var(--surface-soft);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      transition: background 0.15s ease;
+    }
+    .icon-btn:hover { background: var(--surface-soft); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-text);
+    }
+    .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+    .btn-outline {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-outline:hover { background: var(--surface-soft); }
+    .btn-accent {
+      background: var(--accent);
+      color: #0f172a;
+    }
+    .btn-accent:hover { filter: brightness(0.95); transform: translateY(-1px); }
+
+    /* Hero */
+    .hero {
+      padding: 40px 0 28px;
+    }
+    .hero-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 36px 32px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 1.35fr 0.9fr;
+      gap: 28px;
+      align-items: center;
+    }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2);
+    }
+    .hero h1 {
+      font-size: clamp(26px, 3.6vw, 40px);
+      line-height: 1.18;
+      letter-spacing: -0.03em;
+      margin-bottom: 12px;
+    }
+    .hero h1 .hl { color: #f59e0b; }
+    .hero p.lead {
+      font-size: 15px;
+      color: var(--text-muted);
+      max-width: 560px;
+      margin-bottom: 22px;
+    }
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .trust-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-green { background: var(--green-soft); color: var(--green-text); }
+    .badge-blue { background: var(--blue-soft); color: var(--blue-text); }
+    .badge-amber { background: var(--accent-soft); color: var(--accent-text); }
+    .badge-purple { background: var(--purple-soft); color: var(--purple-text); }
+    .badge-red { background: var(--red-soft); color: var(--red-text); }
+    .badge-slate { background: var(--surface-soft); color: var(--text-muted); }
+
+    .hero-side {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .stat-val {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .stat-lbl {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .notice-box {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .notice-box strong { color: var(--text); }
+
+    /* Sections */
+    .section { padding: 28px 0; }
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .section-head h2 {
+      font-size: 22px;
+      letter-spacing: -0.02em;
+    }
+    .section-head p {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Filter Bar */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pill {
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      transition: all 0.15s ease;
+    }
+    .pill:hover { color: var(--text); border-color: var(--text-muted); }
+    .pill.active {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+    }
+    .toggle-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .search-input {
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      width: 220px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); }
+
+    /* Table / Shop List */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+    th, td {
+      text-align: left;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+      vertical-align: middle;
+    }
+    th {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      background: var(--surface-soft);
+      font-weight: 700;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: color-mix(in srgb, var(--surface-soft) 50%, transparent); }
+    .sku-title { font-weight: 650; margin-bottom: 4px; }
+    .sku-desc { font-size: 12px; color: var(--text-muted); }
+    .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .price {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .price-unit { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+
+    /* Mobile Product Cards */
+    .mobile-list { display: none; padding: 12px; gap: 10px; flex-direction: column; }
+    .m-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .m-card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+    }
+
+    /* Tutorials Grid */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .post-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .post-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+    .post-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .post-title {
+      font-size: 16px;
+      font-weight: 750;
+      line-height: 1.4;
+    }
+    .post-excerpt {
+      font-size: 13px;
+      color: var(--text-muted);
+      flex: 1;
+    }
+    .post-link {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--blue);
+    }
+
+    /* Steps */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+    .step-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      margin-bottom: 12px;
+    }
+    .step-card h3 { font-size: 16px; margin-bottom: 6px; }
+    .step-card p { font-size: 13px; color: var(--text-muted); }
+
+    /* FAQ */
+    .faq-list { display: flex; flex-direction: column; gap: 10px; }
+    .faq-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .faq-q {
+      width: 100%;
+      padding: 15px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 650;
+      font-size: 14px;
+      text-align: left;
+    }
+    .faq-a {
+      display: none;
+      padding: 0 18px 16px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+    .faq-item.open .faq-a { display: block; }
+
+    /* Footer */
+    .footer {
+      margin-top: 40px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 28px 0 36px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 10px;
+    }
+    .footer-links a:hover { color: var(--text); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 640px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+    }
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .modal-head h3 { font-size: 19px; line-height: 1.35; }
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--surface-soft);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .modal-body { font-size: 14px; color: var(--text); }
+    .modal-body p { margin-bottom: 10px; }
+    .modal-body h4 { font-size: 15px; margin: 14px 0 6px; }
+    .modal-body ul, .modal-body ol { padding-left: 20px; margin-bottom: 10px; }
+    .modal-body li { margin-bottom: 5px; }
+    .contact-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .contact-label { font-size: 12px; color: var(--text-muted); }
+    .contact-val { font-weight: 700; font-size: 15px; }
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 200;
+      display: none;
+    }
+    .toast.show { display: block; }
+
+    @media (max-width: 900px) {
+      .hero-card { grid-template-columns: 1fr; padding: 26px 20px; }
+      .grid-3, .steps-grid { grid-template-columns: 1fr; }
+      .nav { display: none; }
+    }
+    @media (max-width: 720px) {
+      .table-wrap { display: none; }
+      .mobile-list { display: flex; }
+      .search-input { width: 100%; }
+      .brand-sub { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-inner">
+      <a href="#top" class="brand">
+        <span class="brand-mark">AI</span>
+        <span>
+          AiEarnMoney
+          <span class="brand-sub">AI 教程 · 工具 · 会员订阅</span>
+        </span>
+      </a>
+      <nav class="nav">
+        <a href="#pricing">会员订阅</a>
+        <a href="#tutorials">实战教程</a>
+        <a href="#steps">开通流程</a>
+        <a href="#faq">常见问题</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-btn" id="themeToggle" title="切换明暗主题" aria-label="切换明暗主题">🌓</button>
+        <button class="btn btn-primary" onclick="openContactModal()">立即开通 / 咨询</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-card">
+        <div>
+          <div class="live-pill"><span class="dot"></span> 10年程序员 · 梭哈 X · 梭哈 AI</div>
+          <h1>学会用 <span class="hl">AI 赚到钱</span>，订阅开通一步到位</h1>
+          <p class="lead">
+            专注分享普通人能落地的 AI 实战教程、工具避坑与效率工作流。没外卡、懒得折腾？提供透明报价的会员订阅与全程协助开通服务。
+          </p>
+          <div class="hero-cta">
+            <a href="#pricing" class="btn btn-accent">💳 查看 AI 会员价格</a>
+            <a href="#tutorials" class="btn btn-outline">📚 免费看 AI 教程</a>
+          </div>
+          <div class="trust-row">
+            <span class="badge badge-green">✓ 无需外币卡</span>
+            <span class="badge badge-blue">✓ 不索要账号密码</span>
+            <span class="badge badge-amber">✓ 标明质保口径</span>
+            <span class="badge badge-purple">✓ 小白包教包会</span>
+          </div>
+        </div>
+        <div class="hero-side">
+          <div class="stat-grid">
+            <div class="stat-box">
+              <div class="stat-val">10年</div>
+              <div class="stat-lbl">程序员实战经验</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val">2–10分</div>
+              <div class="stat-lbl">常规协助开通时效</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val">30天</div>
+              <div class="stat-lbl">正价直充质保订阅</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val">0密码</div>
+              <div class="stat-lbl">自助/协助卡充</div>
+            </div>
+          </div>
+          <div class="notice-box">
+            <strong>不会用卡密？完全没关系！</strong><br />
+            下单后你可以选择：① 按教程 3 分钟自助充值；② 直接发我所需信息，我帮你点好截图确认。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing -->
+    <section class="section" id="pricing">
+      <div class="section-head">
+        <div>
+          <h2>AI 会员订阅 & 账号服务</h2>
+          <p>所有价格透明标示，区分「直充/代充」与「独享成品号」，下单前请看清质保说明。</p>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="pills" id="shopPills"></div>
+        <div class="toggle-wrap">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" id="inStockOnly" checked /> 只看有货
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:90px;">状态</th>
+                <th style="width:120px;">分类</th>
+                <th>商品与说明</th>
+                <th style="width:120px;">参考价</th>
+                <th style="width:120px;">操作</th>
+              </tr>
+            </thead>
+            <tbody id="pricingBody"></tbody>
+          </table>
+        </div>
+        <div class="mobile-list" id="pricingMobile"></div>
+      </div>
+    </section>
+
+    <!-- Tutorials -->
+    <section class="section" id="tutorials">
+      <div class="section-head">
+        <div>
+          <h2>AI 实战教程与避坑指南</h2>
+          <p>点击任意卡片即可直接阅读完整步骤，持续更新中。</p>
+        </div>
+        <input type="search" class="search-input" id="tutorialSearch" placeholder="搜索教程，如 ChatGPT / Cursor..." />
+      </div>
+
+      <div class="toolbar">
+        <div class="pills" id="tutorialPills"></div>
+      </div>
+
+      <div class="grid-3" id="tutorialGrid"></div>
+    </section>
+
+    <!-- Steps -->
+    <section class="section" id="steps">
+      <div class="section-head">
+        <div>
+          <h2>3 步轻松开通，小白也能一次成功</h2>
+          <p>不需要外币信用卡，也不需要交出你的账号密码。</p>
+        </div>
+      </div>
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <h3>选好套餐并联系确认</h3>
+          <p>在上方价格表选好要开通的会员（直充自己号或独享成品号），点击「立即开通」联系确认库存与当日价。</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <h3>自助充值 或 协助代充</h3>
+          <p>懂操作的可拿卡密按教程 3 分钟自助充值；不想折腾的新手只需按引导提供会话信息，我帮你 2 分钟充好。</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <h3>验收生效 + 售后保障</h3>
+          <p>刷新你的账号确认会员已生效（带官方订阅状态）。使用过程中遇到任何问题随时联系，按商品质保口径处理。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section" id="faq">
+      <div class="section-head">
+        <div>
+          <h2>常见问题 FAQ</h2>
+          <p>下单前最关心的 4 个问题都在这里。</p>
+        </div>
+      </div>
+      <div class="faq-list" id="faqList"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-links">
+        <a href="#pricing">会员订阅</a>
+        <a href="#tutorials">实战教程</a>
+        <a href="#steps">开通流程</a>
+        <a href="#faq">常见问题</a>
+        <a href="javascript:void(0)" onclick="openContactModal()">联系客服</a>
+      </div>
+      <div>© 2026 AiEarnMoney · aiearnmoney.vip — 10年程序员，梭哈 X，梭哈 AI</div>
+    </div>
+  </footer>
+
+  <!-- Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this) closeModal()">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle">标题</h3>
+        <button class="close-btn" onclick="closeModal()" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">已复制</div>
+
+  <script>
+    // =========================================================================
+    // 1. 基础配置区（上线前只需要改这里！）
+    // =========================================================================
+    const SITE_CONFIG = {
+      wechat: "",
+      qq: "1789185227",
+      xHandle: "",
+      xUrl: "https://x.com",
+      // 以后如果你有了自己的发卡站，填入地址即可
+      payUrl: ""
+    };
+
+    // =========================================================================
+    // 2. 商品报价数据（随时可改价格、上下架、改标签）
+    // =========================================================================
+    const PRODUCTS = [
+      {
+        id: "gpt-plus-topup",
+        category: "ChatGPT",
+        status: "有货",
+        inStock: true,
+        title: "ChatGPT Plus 月付正价直充（充自己号）",
+        desc: "无需外卡、不用交密码。支持自助卡充，小白也可协助 2 分钟代充。",
+        tags: [
+          { text: "官方直充", cls: "badge-blue" },
+          { text: "质保30天", cls: "badge-green" },
+          { text: "可协助代充", cls: "badge-amber" }
+        ],
+        price: "¥119",
+        unit: "/ 月"
+      },
+      {
+        id: "gpt-plus-account",
+        category: "ChatGPT",
+        status: "有货",
+        inStock: true,
+        title: "ChatGPT Plus 独享成品号（含邮箱）",
+        desc: "适合不想折腾的新手，拿到账号 + 邮箱 + 密码登录即用，不与人共享。",
+        tags: [
+          { text: "成品号", cls: "badge-purple" },
+          { text: "独享", cls: "badge-blue" },
+          { text: "质保首登", cls: "badge-amber" }
+        ],
+        price: "¥115",
+        unit: "/ 月"
+      },
+      {
+        id: "claude-pro",
+        category: "Claude",
+        status: "有货",
+        inStock: true,
+        title: "Claude Pro 月付订阅开通 / 咨询",
+        desc: "编程与长文写作主力神器，下单前确认账号环境，避免风控。",
+        tags: [
+          { text: "代充", cls: "badge-blue" },
+          { text: "附防封指南", cls: "badge-green" }
+        ],
+        price: "¥159",
+        unit: "/ 月"
+      },
+      {
+        id: "cursor-pro",
+        category: "Cursor",
+        status: "有货",
+        inStock: true,
+        title: "Cursor Pro 会员开通 / 咨询",
+        desc: "AI 编程编辑器首选，支持代开或指导自助绑定，含提效配置教程。",
+        tags: [
+          { text: "代充", cls: "badge-blue" },
+          { text: "程序员推荐", cls: "badge-purple" }
+        ],
+        price: "¥155",
+        unit: "/ 月"
+      },
+      {
+        id: "gemini-pro",
+        category: "Gemini",
+        status: "有货",
+        inStock: true,
+        title: "Gemini Advanced 月付订阅 / 成品号",
+        desc: "谷歌生态 + 超长上下文 + 多模态分析，适合查资料和内容创作。",
+        tags: [
+          { text: "代充/成品", cls: "badge-purple" },
+          { text: "质保30天", cls: "badge-green" }
+        ],
+        price: "¥129",
+        unit: "/ 月"
+      },
+      {
+        id: "grok-account",
+        category: "Grok",
+        status: "有货",
+        inStock: true,
+        title: "Grok / X 账号与会员咨询",
+        desc: "实时获取 X 热点与趋势，适合做内容、出海与情报追踪。",
+        tags: [
+          { text: "咨询确认", cls: "badge-amber" }
+        ],
+        price: "¥89起",
+        unit: ""
+      },
+      {
+        id: "gmail-account",
+        category: "邮箱/接码",
+        status: "有货",
+        inStock: true,
+        title: "海外稳定谷歌邮箱 / 注册辅助",
+        desc: "适合长期注册和管理 ChatGPT / Claude / X 等海外 AI 工具。",
+        tags: [
+          { text: "成品号", cls: "badge-purple" },
+          { text: "质保首登", cls: "badge-amber" }
+        ],
+        price: "¥18",
+        unit: "/ 个"
+      }
+    ];
+
+    // =========================================================================
+    // 3. AI 实战教程数据
+    // =========================================================================
+    const TUTORIALS = [
+      {
+        id: "t-plus-guide",
+        category: "订阅避坑",
+        readTime: "3 分钟",
+        title: "3 分钟开通 ChatGPT Plus：无需外卡、不用交密码",
+        excerpt: "手把手教你区分官方直充、自助卡充和独享成品号，小白也能一次性安全开通。",
+        content: `
+          <p>很多朋友想开 ChatGPT Plus，但卡在「没有海外信用卡」或者「担心交密码不安全」。其实现在有非常成熟的开通方式：</p>
+          <h4>方式一：自助卡充（最推荐）</h4>
+          <ol>
+            <li>联系客服获取正规卡充资格（不用把账号密码发给任何人）。</li>
+            <li>登录你的 ChatGPT 网页版，按提示复制会话凭证信息（或打开官方升级链接）。</li>
+            <li>在充值页面粘贴提交，约 <strong>1–3 分钟</strong> 后刷新 ChatGPT 页面即可看到 Plus 标识生效。</li>
+          </ol>
+          <h4>方式二：不会操作怎么办？</h4>
+          <p>如果你懒得自己找会话信息，直接告诉我「协助代充」，我一步步引导你截图或协助完成，开通后核对账单和到期时间即可。</p>
+          <h4>新手避坑提示</h4>
+          <ul>
+            <li>不要贪便宜买几十块的“共享车”，对话隐私不保还容易掉线。</li>
+            <li>区分清楚「质保首登」和「质保 30 天订阅」。</li>
+          </ul>
+          <p style="margin-top:14px;"><button class="btn btn-accent" onclick="openContactModal('ChatGPT Plus 月付正价直充（充自己号）')">💳 立即开通 ChatGPT Plus</button></p>
+        `
+      },
+      {
+        id: "t-claude-safe",
+        category: "Claude",
+        readTime: "5 分钟",
+        title: "Claude 注册与防封避坑指南（程序员实测）",
+        excerpt: "Claude 写代码和长文体验极强，但这 3 个环境错误最容易触发封号。",
+        content: `
+          <p>Claude 是目前写代码、做重构和长文输出非常强的主力模型，但它的风控比 ChatGPT 更严格。</p>
+          <h4>3 个高频踩坑点</h4>
+          <ul>
+            <li><strong>IP 频繁跳动</strong>：上午美国、下午日本、晚上新加坡，最容易被风控拦截。</li>
+            <li><strong>廉价万人骑邮箱</strong>：尽量用长期稳定的 Gmail / 自己域名邮箱，不要用临时接码邮箱。</li>
+            <li><strong>刚注册马上猛冲高并发</strong>：新号建议先正常对话几天，再升级 Pro 或高频使用。</li>
+          </ul>
+          <h4>实用建议</h4>
+          <p>订阅尽量固定在同一地区节点环境下使用，遇到需要开通 Claude Pro 的问题，可以先联系我确认账号状态再操作。</p>
+          <p style="margin-top:14px;"><button class="btn btn-accent" onclick="openContactModal('Claude Pro 月付订阅开通 / 咨询')">💳 咨询 Claude Pro 开通</button></p>
+        `
+      },
+      {
+        id: "t-cursor-flow",
+        category: "Cursor",
+        readTime: "6 分钟",
+        title: "10 年程序员的 Cursor 提效工作流：从写代码到交付",
+        excerpt: "把需求拆成小步骤、善用规则文件与上下文引用，个人开发效率直接翻倍。",
+        content: `
+          <p>很多人用 Cursor 觉得“不如宣传的好用”，核心原因是把它当成普通聊天框，而不是结对工程师。</p>
+          <h4>3 个立竿见影的习惯</h4>
+          <ol>
+            <li><strong>先让它出方案，再改代码</strong>：复杂改动先让 AI 列文件清单和修改步骤，确认后再执行。</li>
+            <li><strong>每次只改一个小闭环</strong>：一次喂太多需求很容易把现有功能改坏，小步提交 + 马上验证最稳。</li>
+            <li><strong>写好项目规则</strong>：把技术栈、目录结构、禁止改动的文件写进规则文档，减少重复沟通。</li>
+          </ol>
+          <p>如果你正准备从零用 AI 做独立站、工具站或自动化脚本，关注我的 X 账号，我会持续拆解真实落地案例。</p>
+        `
+      },
+      {
+        id: "t-pick-model",
+        category: "ChatGPT",
+        readTime: "4 分钟",
+        title: "ChatGPT / Claude / Gemini / Grok 怎么选最省钱？",
+        excerpt: "不用每个都买！按「写代码 / 做内容 / 查热点」给你最划算的组合。",
+        content: `
+          <p>如果你刚起步，没必要把所有 AI 会员都买一遍，按场景选 1–2 个就够用：</p>
+          <ul>
+            <li><strong>综合日常 & 通用问答</strong>：首选 <strong>ChatGPT Plus</strong>，生态最全、上手门槛最低。</li>
+            <li><strong>重度编程 & 长文精写</strong>：首选 <strong>Claude Pro</strong> 或 <strong>Cursor Pro</strong>。</li>
+            <li><strong>看视频/PDF/查谷歌生态</strong>：首选 <strong>Gemini</strong>，长上下文性价比高。</li>
+            <li><strong>追 X 实时热点与舆情</strong>：搭配 <strong>Grok</strong>，信息时效性最强。</li>
+          </ul>
+          <p style="margin-top:14px;"><button class="btn btn-primary" onclick="closeModal();location.hash='#pricing'">去上方看各套餐价格</button></p>
+        `
+      },
+      {
+        id: "t-ai-money",
+        category: "变现思路",
+        readTime: "5 分钟",
+        title: "普通人用 AI 变现的 3 条最短路径（不割韭菜）",
+        excerpt: "别一上来就幻想做大平台，从「信息差 + 服务交付 + 内容沉淀」开始跑通第一笔钱。",
+        content: `
+          <p>做项目最怕憋半年不出门。从我 10 年程序员的经验看，最容易跑通正反馈的是这 3 条：</p>
+          <ol>
+            <li><strong>卖工具与省时间服务</strong>：帮没外卡、不懂配置的新手把 AI 工具和环境一步到位配好。</li>
+            <li><strong>垂直内容引流</strong>：在 X 持续发实操教程、踩坑复盘和对比评测，把信任沉淀到自己的独立网站。</li>
+            <li><strong>用 AI 放大个人交付</strong>：接小型网页、自动化脚本、内容代运营，把原来 3 天的工作压缩到半天。</li>
+          </ol>
+          <p>记住：<strong>先让第一个用户顺利成交并满意，再去打磨后面的自动化系统。</strong></p>
+        `
+      },
+      {
+        id: "t-avoid-scam",
+        category: "订阅避坑",
+        readTime: "4 分钟",
+        title: "国内买 AI 订阅的 4 个常见坑，下单前必看",
+        excerpt: "低价引流、黑卡掉单、共享拼车、跑路失联……花 2 分钟看完少亏几百块。",
+        content: `
+          <ul>
+            <li><strong>坑 1：标题写 ¥50 吸引点击</strong>，点进去发现是“限优惠资格账号”或“共享拼车”，正价完全不是那个数。</li>
+            <li><strong>坑 2：黑卡代充</strong>，刚充上能用几天，很快被官方风控取消订阅甚至封号。</li>
+            <li><strong>坑 3：不写质保口径</strong>，掉单后找不到人，或者只说“无售后”。</li>
+            <li><strong>坑 4：乱交主号密码</strong>，如果只是卡充，正规流程根本不需要你的账号密码。</li>
+          </ul>
+          <p>所以我在 AiEarnMoney 把每个商品的 <strong>类型（直充/成品号）</strong> 和 <strong>质保口径</strong> 都单独写清楚，有问题随时找我核对。</p>
+        `
+      }
+    ];
+
+    const FAQS = [
+      {
+        q: "我不懂什么叫“卡密”或“自助卡充”，能开通吗？",
+        a: "完全可以！卡密只是后台充值凭证。下单后如果你不想自己点，直接按提示发我所需信息（不需要密码），我帮你 2 分钟充好截图给你确认。"
+      },
+      {
+        q: "充值需要把我的 ChatGPT / 邮箱密码发给你吗？",
+        a: "正价直充/卡充不需要你的账号密码，安全性高。只有「独享成品号」是你拿到一套全新账号和邮箱密码，登录后可自行修改密码。"
+      },
+      {
+        q: "“质保30天”和“质保首登”有什么区别？",
+        a: "「质保30天」指订阅周期内如果出现非违规原因导致的掉会员，按规则协助处理/补齐；「质保首登」一般针对成品号，保证你第一次能正常登录使用。"
+      },
+      {
+        q: "为什么不直接把付款按钮做到网页里？",
+        a: "现阶段采用人工确认库存与当日价格，是为了保证每单交付稳、不踩风控、遇到问题能第一时间找到我本人处理。等后续自动化发卡商城接入后，也会直接开放 24 小时自助下单。"
+      }
+    ];
+
+    // =========================================================================
+    // 4. 渲染与交互
+    // =========================================================================
+    let activeShopCat = "全部";
+    let activeTutCat = "全部";
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.remove("show"), 1800);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast("已复制：" + text));
+      } else {
+        const el = document.createElement("textarea");
+        el.value = text;
+        document.body.appendChild(el);
+        el.select();
+        document.execCommand("copy");
+        el.remove();
+        showToast("已复制：" + text);
+      }
+    }
+
+    function renderShop() {
+      const cats = ["全部", ...new Set(PRODUCTS.map(p => p.category))];
+      const pillsEl = document.getElementById("shopPills");
+      pillsEl.innerHTML = cats.map(c => {
+        const cnt = c === "全部" ? PRODUCTS.length : PRODUCTS.filter(p => p.category === c).length;
+        return `<button class="pill ${activeShopCat === c ? "active" : ""}" onclick="activeShopCat='${c}';renderShop()">${c} (${cnt})</button>`;
+      }).join("");
+
+      const inStockOnly = document.getElementById("inStockOnly").checked;
+      const list = PRODUCTS.filter(p =>
+        (activeShopCat === "全部" || p.category === activeShopCat) &&
+        (!inStockOnly || p.inStock)
+      );
+
+      document.getElementById("pricingBody").innerHTML = list.map(p => `
+        <tr>
+          <td><span class="badge ${p.inStock ? "badge-green" : "badge-red"}">${p.status}</span></td>
+          <td><span class="badge badge-slate">${p.category}</span></td>
+          <td>
+            <div class="sku-title">${p.title}</div>
+            <div class="sku-desc">${p.desc}</div>
+            <div class="tags">${p.tags.map(t => `<span class="badge ${t.cls}">${t.text}</span>`).join("")}</div>
+          </td>
+          <td><span class="price">${p.price}</span> <span class="price-unit">${p.unit}</span></td>
+          <td><button class="btn btn-primary" onclick="openContactModal('${p.title}')">立即开通</button></td>
+        </tr>
+      `).join("");
+
+      document.getElementById("pricingMobile").innerHTML = list.map(p => `
+        <div class="m-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <span class="badge badge-slate">${p.category}</span>
+            <span class="badge ${p.inStock ? "badge-green" : "badge-red"}">${p.status}</span>
+          </div>
+          <div class="sku-title">${p.title}</div>
+          <div class="sku-desc">${p.desc}</div>
+          <div class="tags">${p.tags.map(t => `<span class="badge ${t.cls}">${t.text}</span>`).join("")}</div>
+          <div class="m-card-foot">
+            <div><span class="price">${p.price}</span> <span class="price-unit">${p.unit}</span></div>
+            <button class="btn btn-primary" onclick="openContactModal('${p.title}')">立即开通</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderTutorials() {
+      const cats = ["全部", ...new Set(TUTORIALS.map(t => t.category))];
+      document.getElementById("tutorialPills").innerHTML = cats.map(c => {
+        const cnt = c === "全部" ? TUTORIALS.length : TUTORIALS.filter(t => t.category === c).length;
+        return `<button class="pill ${activeTutCat === c ? "active" : ""}" onclick="activeTutCat='${c}';renderTutorials()">${c} (${cnt})</button>`;
+      }).join("");
+
+      const kw = (document.getElementById("tutorialSearch").value || "").trim().toLowerCase();
+      const list = TUTORIALS.filter(t =>
+        (activeTutCat === "全部" || t.category === activeTutCat) &&
+        (!kw || (t.title + t.excerpt + t.category).toLowerCase().includes(kw))
+      );
+
+      document.getElementById("tutorialGrid").innerHTML = list.length ? list.map(t => `
+        <article class="post-card" onclick="openTutorial('${t.id}')">
+          <div class="post-meta">
+            <span class="badge badge-blue">${t.category}</span>
+            <span>约 ${t.readTime}</span>
+          </div>
+          <h3 class="post-title">${t.title}</h3>
+          <p class="post-excerpt">${t.excerpt}</p>
+          <span class="post-link">阅读全文 →</span>
+        </article>
+      `).join("") : `<div style="color:var(--text-muted);font-size:14px;padding:12px;">没有搜到匹配的教程，换个关键词试试。</div>`;
+    }
+
+    function renderFaq() {
+      document.getElementById("faqList").innerHTML = FAQS.map((f, i) => `
+        <div class="faq-item ${i === 0 ? "open" : ""}" onclick="this.classList.toggle('open')">
+          <button class="faq-q" type="button">
+            <span>${f.q}</span>
+            <span>▾</span>
+          </button>
+          <div class="faq-a">${f.a}</div>
+        </div>
+      `).join("");
+    }
+
+    function openModal(title, html) {
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalBody").innerHTML = html;
+      document.getElementById("modalBackdrop").classList.add("show");
+    }
+
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.remove("show");
+    }
+
+    function openTutorial(id) {
+      const t = TUTORIALS.find(x => x.id === id);
+      if (!t) return;
+      openModal(t.title, t.content);
+    }
+
+    function openContactModal(productName) {
+      const tip = productName
+        ? `<p>你想开通的项目：<strong>${productName}</strong></p>`
+        : `<p>想开通 AI 会员或咨询教程问题，直接联系我即可（小白包教包会）。</p>`;
+      const payBtn = SITE_CONFIG.payUrl
+        ? `<p style="margin-top:8px;"><a class="btn btn-accent" href="${SITE_CONFIG.payUrl}" target="_blank" rel="noopener">前往自助发卡商城 ↗</a></p>`
+        : "";
+      openModal("联系 AiEarnMoney 开通 / 咨询", `
+        ${tip}
+        <div class="contact-card" style="justify-content:center;flex-direction:column;text-align:center;gap:8px;padding:14px;">
+          <div class="contact-label">微信扫码联系（备注：AI）</div>
+          <img src="./wechat-qr.jpg" alt="微信二维码" style="width:160px;height:160px;border-radius:10px;border:1px solid var(--border);background:#fff;padding:4px;margin:0 auto;">
+        </div>
+        <div class="contact-card">
+          <div>
+            <div class="contact-label">QQ 客服</div>
+            <div class="contact-val">${SITE_CONFIG.qq}</div>
+          </div>
+          <button class="btn btn-outline" onclick="copyText('${SITE_CONFIG.qq}')">复制</button>
+        </div>
+        ${SITE_CONFIG.xHandle ? `<div class="contact-card">
+          <div>
+            <div class="contact-label">X（Twitter）</div>
+            <div class="contact-val">${SITE_CONFIG.xHandle}</div>
+          </div>
+          <a class="btn btn-primary" href="${SITE_CONFIG.xUrl}" target="_blank" rel="noopener">访问主页</a>
+        </div>` : ""}
+        ${payBtn}
+        <p style="font-size:12px;color:var(--text-muted);margin-top:10px;">
+          提示：正价直充/卡充不需要你提供账号密码；下单后可按教程自助操作，也可以由我全程协助完成。
+        </p>
+      `);
+    }
+
+    // Theme
+    const themeToggle = document.getElementById("themeToggle");
+    if (localStorage.getItem("aiem-theme") === "dark") {
+      document.documentElement.classList.add("dark");
+    }
+    themeToggle.addEventListener("click", () => {
+      document.documentElement.classList.toggle("dark");
+      localStorage.setItem("aiem-theme", document.documentElement.classList.contains("dark") ? "dark" : "light");
+    });
+
+    document.getElementById("inStockOnly").addEventListener("change", renderShop);
+    document.getElementById("tutorialSearch").addEventListener("input", renderTutorials);
+    document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+
+    renderShop();
+    renderTutorials();
+    renderFaq();
+  </script>
+</body>
+</html>

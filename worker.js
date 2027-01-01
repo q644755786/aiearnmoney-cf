@@ -1,5 +1,7 @@
 // Cloudflare Worker entry point (Workers + Static Assets + D1)
-// Reuses the exact same API handler from functions/api/[[path]].js.
+// Serves:
+//   aiearnmoney.vip      -> ./public/index.html + /api/*
+//   pay.aiearnmoney.vip  -> ./public/pay.html (AI subscription & top-up storefront)
 
 import { onRequest } from "./functions/api/[[path]].js";
 
@@ -13,8 +15,11 @@ export default {
       return onRequest({ request, env, params: { path: segments } });
     }
 
-    // Everything else served from ./public via Workers Static Assets
     if (env.ASSETS) {
+      // Subdomain routing for AI top-up site: pay.aiearnmoney.vip
+      if (url.hostname === "pay.aiearnmoney.vip" && (url.pathname === "/" || url.pathname === "/index.html")) {
+        return env.ASSETS.fetch(new Request(new URL("/pay.html", url.origin), request));
+      }
       return env.ASSETS.fetch(request);
     }
 
