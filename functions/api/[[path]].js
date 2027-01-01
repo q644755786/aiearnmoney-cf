@@ -171,6 +171,31 @@ function randomCode(prefix = "AIEM") {
   return `${prefix}-${raw.slice(0, 4)}-${raw.slice(4, 8)}-${raw.slice(8, 12)}`;
 }
 
+// Format date in UTC+8 (Asia/Shanghai) as YYYY-MM-DD
+function getCnDay(date = new Date()) {
+  const ms = date.getTime() + 8 * 3600 * 1000;
+  return new Date(ms).toISOString().slice(0, 10);
+}
+
+function getRecentCnDays(count = 14) {
+  const days = [];
+  const base = Date.now() + 8 * 3600 * 1000;
+  for (let i = count - 1; i >= 0; i--) {
+    days.push(new Date(base - i * 86400 * 1000).toISOString().slice(0, 10));
+  }
+  return days;
+}
+
+// Convert SQLite UTC datetime ('YYYY-MM-DD HH:MM:SS' or ISO) to UTC+8 YYYY-MM-DD
+function toCnDaySql(col) {
+  return `date(${col}, '+8 hours')`;
+}
+
+async function sha256Hex(str) {
+  const buf = await crypto.subtle.digest("SHA-256", encoder.encode(str));
+  return toHex(new Uint8Array(buf));
+}
+
 export async function onRequest(context) {
   const { request, env, params } = context;
   const method = request.method.toUpperCase();
@@ -197,7 +222,7 @@ export async function onRequest(context) {
       return ok(results || []);
     }
 
-    // ── Featured Courses (1 big + 4 small, matches web_xuni) ──────────────────
+    // ── Featured Courses (1 big + 4 small) ───────────────────────────────────
     if (method === "GET" && path === "/courses/featured") {
       const { results } = await env.DB.prepare(
         `SELECT
@@ -205,7 +230,7 @@ export async function onRequest(context) {
           c.cover_gradient_idx AS coverGradientIdx, c.price, c.is_vip_free AS isVipFree,
           c.is_featured AS isFeatured, c.featured_type AS featuredType,
           c.pan_type AS panType, (CASE WHEN c.pan_url IS NOT NULL AND TRIM(c.pan_url) != '' THEN 1 ELSE 0 END) AS hasResource,
-          c.author, c.view_count AS viewCount, c.created_at AS createdAt
+          c.author, c.view_count AS viewCount, COALESCE(c.unlock_count, 0) AS unlockCount, c.created_at AS createdAt
         FROM courses c
         LEFT JOIN categories cat ON cat.id = c.category_id
         WHERE c.is_featured = 1
@@ -223,15 +248,42 @@ export async function onRequest(context) {
       return ok({ big, small });
     }
 
-    // ── VIP Plans & Upgrade Feed (matches web_xuni VIP page) ──────────────────
+    // ── Lightweight Daily Visit Tracking (PV/UV) ──────────────────────────────
+    if (method === "POST" && path === "/track/visit") {
+      const body = await readJson(request);
+      const rawVid = String(body?.visitorId || "").trim().slice(0, 80);
+      const ip = request.headers.get("CF-Connecting-IP") || request.headers.get("x-forwarded-for") || "local";
+      const ua = request.headers.get("User-Agent") || "";
+      const visitorId = rawVid || (await sha256Hex(`${ip}|${ua}`)).slice(0, 24);
+      const day = getCnDay();
+
+      const insertRes = await env.DB.prepare(
+        "INSERT OR IGNORE INTO site_visits (day, visitor_id) VALUES (?, ?)"
+      )
+        .bind(day, visitorId)
+        .run();
+      const isNewUv = insertRes.meta?.changes === 1 ? 1 : 0;
+
+      await env.DB.prepare(
+        `INSERT INTO daily_stats (day, pv, uv) VALUES (?, 1, ?)
+         ON CONFLICT(day) DO UPDATE SET pv = pv + 1, uv = uv + ?`
+      )
+        .bind(day, isNewUv, isNewUv)
+        .run();
+
+      return ok({ day, isNewUv: Boolean(isNewUv) });
+    }
+
+    // ── VIP Plans & Upgrade Feed ──────────────────────────────────────────────
     if (method === "GET" && path === "/vip/plans") {
       return ok([
         {
           id: 1,
           name: "终身VIP",
-          priceCredits: "卡密",
-          durationText: "兑换即永久生效",
-          perks: ["全部 AI 实战教程免费", "全部夸克 / 百度 / 阿里云盘链接解锁", "持续更新提示词与自动化工作流"],
+          price: 99,
+          originalPrice: 199,
+          durationText: "一次开通 · 永久有效",
+          perks: ["非 VIP 免费资源可直接下载", "VIP 专享资源无限提取下载", "持续更新 AI 实战 / 副业 / 出海教程"],
         },
       ]);
     }
@@ -263,7 +315,9 @@ export async function onRequest(context) {
       const categoryId = url.searchParams.get("categoryId");
       const keyword = (url.searchParams.get("keyword") || "").trim();
       const featured = url.searchParams.get("featured");
+      const access = url.searchParams.get("access"); // free | vip
       const size = Math.min(Math.max(Number(url.searchParams.get("size") || 24), 1), 100);
+      const offset = Math.max(Number(url.searchParams.get("offset") || 0), 0);
 
       const where = [];
       const binds = [];
@@ -279,6 +333,17 @@ export async function onRequest(context) {
       if (featured === "1") {
         where.push("c.is_featured = 1");
       }
+      if (access === "free") {
+        where.push("c.is_vip_free = 0");
+      } else if (access === "vip") {
+        where.push("c.is_vip_free = 1");
+      }
+
+      const whereSql = where.length ? "WHERE " + where.join(" AND ") : "";
+      const countRow = await env.DB.prepare(`SELECT COUNT(*) AS total FROM courses c ${whereSql}`)
+        .bind(...binds)
+        .first();
+      const total = Number(countRow?.total || 0);
 
       const sql = `
         SELECT
@@ -286,22 +351,23 @@ export async function onRequest(context) {
           c.cover_gradient_idx AS coverGradientIdx, c.price, c.is_vip_free AS isVipFree,
           c.is_featured AS isFeatured, c.featured_type AS featuredType,
           c.pan_type AS panType, (CASE WHEN c.pan_url IS NOT NULL AND TRIM(c.pan_url) != '' THEN 1 ELSE 0 END) AS hasResource,
-          c.author, c.view_count AS viewCount, c.created_at AS createdAt
+          c.author, c.view_count AS viewCount, COALESCE(c.unlock_count, 0) AS unlockCount,
+          c.created_at AS createdAt, c.updated_at AS updatedAt
         FROM courses c
         LEFT JOIN categories cat ON cat.id = c.category_id
-        ${where.length ? "WHERE " + where.join(" AND ") : ""}
+        ${whereSql}
         ORDER BY c.is_featured DESC, c.id DESC
-        LIMIT ?
+        LIMIT ? OFFSET ?
       `;
 
-      const { results } = await env.DB.prepare(sql).bind(...binds, size).all();
+      const { results } = await env.DB.prepare(sql).bind(...binds, size, offset).all();
       const list = (results || []).map((r) => ({
         ...r,
         likeCount: 0,
         favCount: 0,
         createdTimeText: r.createdAt ? String(r.createdAt).slice(5, 10) : "",
       }));
-      return ok({ list, total: list.length });
+      return ok({ list, total, offset, size, hasMore: offset + list.length < total });
     }
 
     // ── Single Course Detail (Public: NEVER exposes pan_url / pan_code) ───────
@@ -312,10 +378,12 @@ export async function onRequest(context) {
       const row = await env.DB.prepare(
         `SELECT
           c.id, c.category_id AS categoryId, cat.name AS categoryName, c.title, c.description,
+          COALESCE(c.detail_content, '') AS detailContent,
           c.cover_gradient_idx AS coverGradientIdx, c.price, c.is_vip_free AS isVipFree,
           c.is_featured AS isFeatured, c.featured_type AS featuredType,
           c.pan_type AS panType, (CASE WHEN c.pan_url IS NOT NULL AND TRIM(c.pan_url) != '' THEN 1 ELSE 0 END) AS hasResource,
-          c.author, c.view_count AS viewCount, c.created_at AS createdAt
+          c.author, c.view_count AS viewCount, COALESCE(c.unlock_count, 0) AS unlockCount,
+          c.created_at AS createdAt, c.updated_at AS updatedAt
         FROM courses c
         LEFT JOIN categories cat ON cat.id = c.category_id
         WHERE c.id = ?`
@@ -323,10 +391,31 @@ export async function onRequest(context) {
         .bind(id)
         .first();
       if (!row) return fail("课程不存在", 404);
-      return ok(row);
+
+      const { results: related } = await env.DB.prepare(
+        `SELECT
+          c.id, c.category_id AS categoryId, cat.name AS categoryName, c.title, c.description,
+          c.cover_gradient_idx AS coverGradientIdx, c.is_vip_free AS isVipFree,
+          c.pan_type AS panType, c.view_count AS viewCount, COALESCE(c.unlock_count, 0) AS unlockCount,
+          c.created_at AS createdAt
+        FROM courses c
+        LEFT JOIN categories cat ON cat.id = c.category_id
+        WHERE c.category_id = ? AND c.id != ?
+        ORDER BY c.view_count DESC, c.id DESC
+        LIMIT 4`
+      )
+        .bind(row.categoryId, id)
+        .all();
+
+      return ok({
+        ...row,
+        createdTimeText: row.createdAt ? String(row.createdAt).slice(0, 10) : "",
+        updatedTimeText: row.updatedAt ? String(row.updatedAt).slice(0, 10) : "",
+        related: related || [],
+      });
     }
 
-    // ── Course Netdisk Resource (VIP-Gated!) ──────────────────────────────────
+    // ── Course Netdisk Resource (VIP-Gated + Logs Demand Stats!) ─────────────
     const resourceMatch = path.match(/^\/courses\/(\d+)\/resource$/);
     if (method === "GET" && resourceMatch) {
       const id = Number(resourceMatch[1]);
@@ -337,15 +426,22 @@ export async function onRequest(context) {
         .first();
       if (!course) return fail("课程不存在", 404);
 
+      const user = await getCurrentUser(request, env);
       if (course.is_vip_free === 1) {
-        const user = await getCurrentUser(request, env);
         if (!user) return fail("请先登录后获取网盘资料", 401, 401);
-        if (!isVipActive(user)) return fail("该资料为 VIP 专享，请先兑换卡密升级会员", 403, 403);
+        if (!isVipActive(user)) return fail("该资料为 VIP 专享，请先开通终身 VIP（¥99）", 403, 403);
       }
 
       if (!course.pan_url || !course.pan_url.trim()) {
         return fail("该教程暂无网盘附件，请直接阅读介绍或联系站长", 404, 404);
       }
+
+      await env.DB.prepare("UPDATE courses SET unlock_count = COALESCE(unlock_count, 0) + 1 WHERE id = ?")
+        .bind(id)
+        .run();
+      await env.DB.prepare("INSERT INTO resource_unlocks (course_id, user_id, action) VALUES (?, ?, 'UNLOCK')")
+        .bind(id, user ? user.id : null)
+        .run();
 
       return ok({
         id: course.id,
@@ -568,7 +664,139 @@ export async function onRequest(context) {
       if (!user) return fail("请先登录", 401, 401);
       if (user.role !== "ADMIN") return fail("无管理员权限", 403, 403);
 
-      // List all courses with pan_url / pan_code
+      // ── Admin Statistics Dashboard ──────────────────────────────────────────
+      if (method === "GET" && path === "/admin/stats") {
+        const today = getCnDay();
+        const recentDays = getRecentCnDays(14);
+        const startDay7 = recentDays[recentDays.length - 7];
+        const startDay14 = recentDays[0];
+
+        const [
+          usersTotalRow,
+          vipUsersRow,
+          coursesTotalRow,
+          unlockTotalRow,
+          rechargeTotalRow,
+          visitDailyRows,
+          newUserDailyRows,
+          rechargeDailyRows,
+          unlockDailyRows,
+          rechargeLogsRes,
+          topCoursesRes,
+        ] = await Promise.all([
+          env.DB.prepare("SELECT COUNT(*) AS cnt FROM users WHERE role != 'ADMIN'").first(),
+          env.DB.prepare(
+            "SELECT COUNT(*) AS cnt FROM users WHERE role != 'ADMIN' AND vip_level = 'VIP' AND vip_expire_at > ?"
+          )
+            .bind(new Date().toISOString())
+            .first(),
+          env.DB.prepare(
+            "SELECT COUNT(*) AS cnt, COALESCE(SUM(view_count), 0) AS views, COALESCE(SUM(unlock_count), 0) AS unlocks FROM courses"
+          ).first(),
+          env.DB.prepare("SELECT COUNT(*) AS cnt FROM resource_unlocks").first(),
+          env.DB.prepare(
+            "SELECT COUNT(*) AS cnt, COALESCE(SUM(COALESCE(amount, 99)), 0) AS revenue FROM redeem_codes WHERE used_by IS NOT NULL"
+          ).first(),
+          env.DB.prepare("SELECT day, pv, uv FROM daily_stats WHERE day >= ? ORDER BY day ASC")
+            .bind(startDay14)
+            .all(),
+          env.DB.prepare(
+            `SELECT ${toCnDaySql("created_at")} AS day, COUNT(*) AS cnt
+             FROM users WHERE role != 'ADMIN' AND ${toCnDaySql("created_at")} >= ?
+             GROUP BY day`
+          )
+            .bind(startDay14)
+            .all(),
+          env.DB.prepare(
+            `SELECT ${toCnDaySql("used_at")} AS day, COUNT(*) AS cnt, COALESCE(SUM(COALESCE(amount, 99)), 0) AS revenue
+             FROM redeem_codes WHERE used_by IS NOT NULL AND used_at IS NOT NULL AND ${toCnDaySql("used_at")} >= ?
+             GROUP BY day`
+          )
+            .bind(startDay14)
+            .all(),
+          env.DB.prepare(
+            `SELECT ${toCnDaySql("created_at")} AS day, COUNT(*) AS cnt
+             FROM resource_unlocks WHERE ${toCnDaySql("created_at")} >= ?
+             GROUP BY day`
+          )
+            .bind(startDay14)
+            .all(),
+          env.DB.prepare(
+            `SELECT r.id, r.code, r.plan_name AS planName, r.duration_days AS durationDays,
+                    COALESCE(r.amount, 99) AS amount, r.used_at AS usedAt,
+                    u.username, u.email
+             FROM redeem_codes r
+             LEFT JOIN users u ON u.id = r.used_by
+             WHERE r.used_by IS NOT NULL
+             ORDER BY r.used_at DESC
+             LIMIT 100`
+          ).all(),
+          env.DB.prepare(
+            `SELECT c.id, c.title, cat.name AS categoryName, c.is_vip_free AS isVipFree,
+                    c.pan_type AS panType, c.view_count AS viewCount,
+                    COALESCE(c.unlock_count, 0) AS unlockCount,
+                    (SELECT COUNT(*) FROM resource_unlocks ru
+                     WHERE ru.course_id = c.id AND ${toCnDaySql("ru.created_at")} >= ?) AS unlocks7d
+             FROM courses c
+             LEFT JOIN categories cat ON cat.id = c.category_id
+             ORDER BY COALESCE(c.unlock_count, 0) DESC, c.view_count DESC, c.id DESC
+             LIMIT 20`
+          )
+            .bind(startDay7)
+            .all(),
+        ]);
+
+        const visitMap = new Map((visitDailyRows.results || []).map((r) => [r.day, r]));
+        const newUserMap = new Map((newUserDailyRows.results || []).map((r) => [r.day, Number(r.cnt || 0)]));
+        const rechargeMap = new Map((rechargeDailyRows.results || []).map((r) => [r.day, r]));
+        const unlockMap = new Map((unlockDailyRows.results || []).map((r) => [r.day, Number(r.cnt || 0)]));
+
+        const daily = recentDays.map((day) => {
+          const v = visitMap.get(day);
+          const rc = rechargeMap.get(day);
+          return {
+            day,
+            uv: Number(v?.uv || 0),
+            pv: Number(v?.pv || 0),
+            newUsers: newUserMap.get(day) || 0,
+            recharges: Number(rc?.cnt || 0),
+            revenue: Number(rc?.revenue || 0),
+            unlocks: unlockMap.get(day) || 0,
+          };
+        });
+
+        const todayStat = daily[daily.length - 1] || { uv: 0, pv: 0, newUsers: 0, recharges: 0, revenue: 0, unlocks: 0 };
+        const last7 = daily.slice(-7);
+        const sum7 = (k) => last7.reduce((acc, d) => acc + Number(d[k] || 0), 0);
+
+        return ok({
+          overview: {
+            totalUsers: Number(usersTotalRow?.cnt || 0),
+            totalVipUsers: Number(vipUsersRow?.cnt || 0),
+            totalCourses: Number(coursesTotalRow?.cnt || 0),
+            totalViews: Number(coursesTotalRow?.views || 0),
+            totalUnlocks: Math.max(Number(coursesTotalRow?.unlocks || 0), Number(unlockTotalRow?.cnt || 0)),
+            totalRecharges: Number(rechargeTotalRow?.cnt || 0),
+            totalRevenue: Number(rechargeTotalRow?.revenue || 0),
+            todayUv: todayStat.uv,
+            todayPv: todayStat.pv,
+            todayNewUsers: todayStat.newUsers,
+            todayRecharges: todayStat.recharges,
+            todayRevenue: todayStat.revenue,
+            todayUnlocks: todayStat.unlocks,
+            last7dUv: sum7("uv"),
+            last7dNewUsers: sum7("newUsers"),
+            last7dRecharges: sum7("recharges"),
+            last7dRevenue: sum7("revenue"),
+            last7dUnlocks: sum7("unlocks"),
+          },
+          daily: [...daily].reverse(), // newest day first in table
+          recharges: rechargeLogsRes.results || [],
+          topCourses: topCoursesRes.results || [],
+        });
+      }
+
+      // List all courses with pan_url / pan_code / unlock stats
       if (method === "GET" && path === "/admin/courses") {
         const { results } = await env.DB.prepare(
           `SELECT c.*, cat.name AS category_name
@@ -585,15 +813,16 @@ export async function onRequest(context) {
         if (!b || !b.title || !b.category_id) return fail("请填写标题和分类");
         const res = await env.DB.prepare(
           `INSERT INTO courses
-            (category_id, title, description, cover_gradient_idx, price, is_vip_free, is_featured, featured_type, pan_type, pan_url, pan_code, author)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+            (category_id, title, description, detail_content, cover_gradient_idx, price, is_vip_free, is_featured, featured_type, pan_type, pan_url, pan_code, author)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
         )
           .bind(
             Number(b.category_id),
             String(b.title).trim(),
             String(b.description || "").trim(),
+            String(b.detail_content || "").trim(),
             Number(b.cover_gradient_idx || 0) % 8,
-            Number(b.price ?? 19.9),
+            Number(b.price ?? 0),
             b.is_vip_free === 0 || b.is_vip_free === false ? 0 : 1,
             b.is_featured ? 1 : 0,
             b.featured_type || "NONE",
@@ -614,7 +843,7 @@ export async function onRequest(context) {
         if (!b || !b.title || !b.category_id) return fail("请填写标题和分类");
         await env.DB.prepare(
           `UPDATE courses SET
-            category_id = ?, title = ?, description = ?, cover_gradient_idx = ?,
+            category_id = ?, title = ?, description = ?, detail_content = ?, cover_gradient_idx = ?,
             price = ?, is_vip_free = ?, is_featured = ?, featured_type = ?,
             pan_type = ?, pan_url = ?, pan_code = ?, updated_at = datetime('now')
            WHERE id = ?`
@@ -623,8 +852,9 @@ export async function onRequest(context) {
             Number(b.category_id),
             String(b.title).trim(),
             String(b.description || "").trim(),
+            String(b.detail_content || "").trim(),
             Number(b.cover_gradient_idx || 0) % 8,
-            Number(b.price ?? 19.9),
+            Number(b.price ?? 0),
             b.is_vip_free === 0 || b.is_vip_free === false ? 0 : 1,
             b.is_featured ? 1 : 0,
             b.featured_type || "NONE",
@@ -647,7 +877,8 @@ export async function onRequest(context) {
       // List redeem codes
       if (method === "GET" && path === "/admin/codes") {
         const { results } = await env.DB.prepare(
-          `SELECT r.id, r.code, r.plan_name, r.duration_days, r.used_by, r.used_at, r.created_at, u.username AS used_username
+          `SELECT r.id, r.code, r.plan_name, r.duration_days, COALESCE(r.amount, 99) AS amount,
+                  r.used_by, r.used_at, r.created_at, u.username AS used_username
            FROM redeem_codes r
            LEFT JOIN users u ON u.id = r.used_by
            ORDER BY r.id DESC
@@ -661,21 +892,33 @@ export async function onRequest(context) {
         const b = await readJson(request);
         const count = Math.min(Math.max(Number(b?.count || 1), 1), 50);
         const durationDays = Number(b?.duration_days ?? 0);
+        const amount = Number(b?.amount ?? (durationDays === 0 ? 99 : durationDays === 30 ? 29 : 59));
         const planName =
           String(b?.plan_name || "").trim() ||
-          (durationDays === 0 ? "永久VIP" : durationDays === 30 ? "月度VIP" : `${durationDays}天VIP`);
+          (durationDays === 0 ? "终身VIP" : durationDays === 30 ? "月度VIP" : `${durationDays}天VIP`);
 
         const generated = [];
         for (let i = 0; i < count; i++) {
           const code = randomCode(durationDays === 0 ? "PERM" : "VIP");
           await env.DB.prepare(
-            "INSERT INTO redeem_codes (code, plan_name, duration_days) VALUES (?, ?, ?)"
+            "INSERT INTO redeem_codes (code, plan_name, duration_days, amount) VALUES (?, ?, ?, ?)"
           )
-            .bind(code, planName, durationDays)
+            .bind(code, planName, durationDays, amount)
             .run();
           generated.push(code);
         }
-        return ok({ planName, durationDays, codes: generated });
+        return ok({ planName, durationDays, amount, codes: generated });
+      }
+
+      // Delete unused redeem code
+      const adminCodeMatch = path.match(/^\/admin\/codes\/(\d+)$/);
+      if (method === "DELETE" && adminCodeMatch) {
+        const id = Number(adminCodeMatch[1]);
+        const row = await env.DB.prepare("SELECT used_by FROM redeem_codes WHERE id = ?").bind(id).first();
+        if (!row) return fail("卡密不存在", 404);
+        if (row.used_by !== null) return fail("已使用的卡密不可删除（需保留充值记录）", 400);
+        await env.DB.prepare("DELETE FROM redeem_codes WHERE id = ?").bind(id).run();
+        return ok({ deleted: id });
       }
     }
 

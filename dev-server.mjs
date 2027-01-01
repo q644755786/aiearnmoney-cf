@@ -16,11 +16,27 @@ const DB_FILE = path.join(__dirname, ".local-db.sqlite");
 const PORT = Number(process.env.PORT || 8788);
 const HOST = "127.0.0.1";
 
-// Initialize local SQLite with exact same schema.sql + schema_seed.sql as Cloudflare D1
+// Initialize local SQLite with exact same schema.sql as Cloudflare D1
+// Only apply schema_seed.sql on an empty database so real imported courses aren't mixed with demo rows
 const sqlite = new DatabaseSync(DB_FILE);
 sqlite.exec("PRAGMA foreign_keys = ON;");
 sqlite.exec(fs.readFileSync(path.join(__dirname, "schema.sql"), "utf8"));
-sqlite.exec(fs.readFileSync(path.join(__dirname, "schema_seed.sql"), "utf8"));
+
+// Safe idempotent column migrations for existing local DBs
+function ensureColumn(table, column, defSql) {
+  const cols = sqlite.prepare(`PRAGMA table_info(${table})`).all().map((c) => c.name);
+  if (!cols.includes(column)) {
+    sqlite.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${defSql}`);
+  }
+}
+ensureColumn("courses", "detail_content", "TEXT DEFAULT ''");
+ensureColumn("courses", "unlock_count", "INTEGER NOT NULL DEFAULT 0");
+ensureColumn("redeem_codes", "amount", "REAL NOT NULL DEFAULT 99");
+
+const courseCount = sqlite.prepare("SELECT COUNT(*) AS cnt FROM courses").get()?.cnt || 0;
+if (courseCount === 0) {
+  sqlite.exec(fs.readFileSync(path.join(__dirname, "schema_seed.sql"), "utf8"));
+}
 
 // D1-compatible adapter around node:sqlite DatabaseSync
 function createD1Adapter(db) {
